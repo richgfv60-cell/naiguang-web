@@ -30,7 +30,7 @@
     @keyframes step{50%{translate:0 -5px}}
     .room .bubble{position:absolute;left:8%;right:8%;top:116px;font-size:14px;z-index:2}
     .tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .tile{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:22px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.05);text-decoration:none;min-height:180px}
+    .tile{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:22px;background:var(--card);box-shadow:0 2px 12px rgba(0,0,0,.05);text-decoration:none;min-height:180px}
     .tile__icon{width:64px;height:64px;border-radius:18px;background:var(--tint);display:flex;align-items:center;justify-content:center}
     .tile__icon img{width:52px;height:52px;object-fit:contain}
     .tile b{font-size:17px}

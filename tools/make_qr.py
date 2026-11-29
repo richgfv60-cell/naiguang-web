@@ -37,7 +37,7 @@ def make(url, out, style):
     q.add_data(url); q.make(fit=True)
     m = np.array(q.get_matrix(), dtype=bool); n = m.shape[0]
     S = 40; pad = S * 4; W = n * S + pad * 2
-    if style == 'ig':
+    if True:   # 抖音二维码也用同一套渐变，和其他组员保持一致
         bg = (255, 255, 255); stops = [(0, (240, 120, 30)), (.45, (232, 78, 50)), (.75, (214, 40, 100)), (1, (150, 40, 160))]
     else:
         bg = (22, 24, 35); stops = [(0, (37, 244, 238)), (.5, (255, 255, 255)), (1, (254, 44, 85))]
@@ -64,7 +64,7 @@ def make(url, out, style):
         d.ellipse([x0 + hs * .68, y0 + hs * .2, x0 + hs * .8, y0 + hs * .32], fill=ccol)
     else:
         f = int(hs * .7); note = Image.new('RGBA', (hs, hs), (0, 0, 0, 0)); nd = ImageDraw.Draw(note)
-        for dx, colr in [(-S * .25, (37, 244, 238)), (S * .25, (254, 44, 85)), (0, (255, 255, 255))]:
+        for dx, colr in [(0, ccol)]:
             bx = hs * .42 + dx; nd.rectangle([bx, hs * .18, bx + S * .55, hs * .7], fill=colr)
             nd.ellipse([bx - hs * .2, hs * .58, bx + S * .55, hs * .82], fill=colr)
             nd.arc([bx, hs * .05, bx + hs * .35, hs * .45], 180, 270, fill=colr, width=int(S * .55))

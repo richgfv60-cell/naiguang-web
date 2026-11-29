@@ -28,7 +28,7 @@
         .ic__apk b{display:block;margin-bottom:10px;font-size:15px}
         .ic__btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
         .ic__dl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:8px 10px;border-radius:18px;text-decoration:none;text-align:center;
-          background:#fff;color:var(--c-deep,var(--deep,#9A5058));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c-deep,var(--deep,#9A5058)) 40%,#fff);font-weight:800;font-size:15px}
+          background:var(--card);color:var(--c-deep,var(--deep,#9A5058));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c-deep,var(--deep,#9A5058)) 40%,#fff);font-weight:800;font-size:15px}
         .ic__dl small{font-weight:500;font-size:12px;color:var(--ink-2,#6E6567)}
         @media (max-width:360px){.ic__btns{grid-template-columns:1fr}}
       </style>

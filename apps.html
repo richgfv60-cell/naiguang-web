@@ -11,14 +11,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="小镇应用">
-  <link rel="stylesheet" href="app/core.css?v=20261201c">
+  <link rel="stylesheet" href="app/core.css?v=20261202b">
   <style>
     body { background: var(--bg); }
     .hero { display: flex; gap: 14px; align-items: center; padding: 4px 4px 2px; }
     .hero img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
     .hero b { font-size: 22px; display: block; }
     .rooms { display: flex; flex-direction: column; gap: 10px; }
-    .room-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: #fff; text-decoration: none; box-shadow: 0 1px 6px rgba(0,0,0,.04); }
+    .room-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background:var(--card); text-decoration: none; box-shadow: 0 1px 6px rgba(0,0,0,.04); }
     .room-link img { width: 54px; height: 54px; border-radius: 14px; flex: none; }
     .room-link b { display: block; font-size: 17px; }
     .room-link span { font-size: 13px; color: var(--ink-2); }
@@ -30,13 +30,14 @@
     .steps { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); font-size: 14px; line-height: 1.8; }
     .apk { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
   </style>
+  <script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <!-- 小镇应用合集：8 位居民的房间 + 小游戏。可以添加到主屏幕；也是「小镇应用」APK 打开后的第一页 -->
 <body>
   <noscript>请开启 JavaScript · JavaScript를 켜 주세요</noscript>
-  <script src="data.js?v=20261201c"></script>
-  <script src="app/chars.js?v=20261201c"></script>
-  <script src="app/install.js?v=20261201c"></script>
+  <script src="data.js?v=20261202b"></script>
+  <script src="app/chars.js?v=20261202b"></script>
+  <script src="app/install.js?v=20261202b"></script>
   <script>
   (function () {
     const inApk = !!window.AndroidBridge;

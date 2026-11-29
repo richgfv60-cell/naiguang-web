@@ -31,7 +31,7 @@
     .entry:first-child{border-top:0}
     .entry img{width:40px;height:40px;object-fit:contain;flex:none}
     .tag{font-size:12px;padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--tint) 70%,#fff);color:var(--deep);white-space:nowrap}
-    .glass{position:relative;width:120px;height:170px;margin:4px auto 10px;border:4px solid var(--deep);border-top-width:2px;border-radius:10px 10px 30px 30px;overflow:hidden;background:#fff}
+    .glass{position:relative;width:120px;height:170px;margin:4px auto 10px;border:4px solid var(--deep);border-top-width:2px;border-radius:10px 10px 30px 30px;overflow:hidden;background:var(--card)}
     .glass__water{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#BFE3F5,#8FCBEA);transition:height .5s cubic-bezier(.22,.61,.36,1)}
     .glass__marks{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 calc(12.5% - 1px),rgba(0,0,0,.06) calc(12.5% - 1px) 12.5%)}
     .ring{position:relative;width:210px;height:210px;margin:0 auto}
@@ -397,7 +397,7 @@
       .pin b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .ph{display:flex;gap:8px;align-items:center;margin-top:10px}
       .ph img{width:56px;height:56px;object-fit:cover;border-radius:10px}
-      .post{background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+      .post{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
       .post__h{display:flex;align-items:center;gap:10px}
       .post__h img{width:40px;height:40px;border-radius:50%;background:var(--tint);object-fit:contain;padding:2px}
       .post__h div{flex:1;min-width:0}
@@ -650,13 +650,13 @@
       .cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
       .cats .chip{flex:none}
       .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-      .opt{aspect-ratio:1;border-radius:16px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;font-size:30px;border:2.5px solid transparent;padding:4px;overflow:hidden;position:relative}
+      .opt{aspect-ratio:1;border-radius:16px;background:var(--card);box-shadow:0 1px 6px rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;font-size:30px;border:2.5px solid transparent;padding:4px;overflow:hidden;position:relative}
       .opt.on{border-color:var(--deep);background:color-mix(in srgb,var(--tint) 55%,#fff)}
       .opt img{max-width:100%;max-height:100%;object-fit:contain}
       .opt small{position:absolute;left:0;right:0;bottom:3px;font-size:10px;text-align:center;color:var(--ink-2)}
       .opt.none{font-size:13px;color:var(--ink-2)}
       .closet{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-      .slot{border-radius:16px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.05);padding:8px;text-align:center;font-size:12px;color:var(--ink-2);min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+      .slot{border-radius:16px;background:var(--card);box-shadow:0 1px 6px rgba(0,0,0,.05);padding:8px;text-align:center;font-size:12px;color:var(--ink-2);min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
       .slot img{height:56px;object-fit:contain}
       .is-dress .stage{flex-direction:row;gap:10px;padding:4px 16px}.is-dress .stage .char{width:64px;height:64px;margin:0;order:-1;flex:none}.is-dress .stage .bubble{flex:1;font-size:14px;text-align:left}.is-dress .stage .bubble::after{display:none}`;
     document.head.appendChild(st);

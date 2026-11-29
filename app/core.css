@@ -56,7 +56,7 @@ html:not([data-lang="ko"]) .l-ko, html[data-lang="ko"] .l-zh { display: none !im
 .bar__back { font-size: 26px; line-height: 1; }
 .bar__title { flex: 1; min-width: 0; font-weight: 700; font-size: 17px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar__title small { display: block; font-weight: 500; font-size: 12px; color: var(--ink-2); }
-.lang { gap: 2px; padding: 0 10px; background: #fff; border: 1px solid var(--line); font-weight: 600; }
+.lang { gap: 2px; padding: 0 10px; background:var(--card); border: 1px solid var(--line); font-weight: 600; }
 .lang span { opacity: .35; }
 html:not([data-lang="ko"]) .lang span:first-child, html[data-lang="ko"] .lang span:last-child { opacity: 1; }
 
@@ -67,7 +67,7 @@ html:not([data-lang="ko"]) .lang span:first-child, html[data-lang="ko"] .lang sp
 }
 .bubble {
   position: relative; max-width: 100%;
-  background: #fff; border-radius: 18px; padding: 12px 16px;
+  background:var(--card); border-radius: 18px; padding: 12px 16px;
   box-shadow: 0 4px 18px rgba(0, 0, 0, .07);
   font-size: 15px; text-align: center; min-height: 48px;
   display: flex; align-items: center; justify-content: center;
@@ -115,7 +115,7 @@ html:not([data-lang="ko"]) .lang span:first-child, html[data-lang="ko"] .lang sp
 .btn {
   min-height: 48px; padding: 0 20px; border-radius: 24px;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  background: #fff; border: 1.5px solid var(--deep); color: var(--deep); font-weight: 700;
+  background:var(--card); border: 1.5px solid var(--deep); color: var(--deep); font-weight: 700;
   transition: transform .12s;
 }
 .btn:active { transform: scale(.97); }
@@ -129,14 +129,14 @@ html:not([data-lang="ko"]) .lang span:first-child, html[data-lang="ko"] .lang sp
 
 .input {
   width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 14px;
-  border: 1.5px solid var(--line); background: #fff; font-size: 16px; outline: none;
+  border: 1.5px solid var(--line); background:var(--card); font-size: 16px; outline: none;
 }
 .input:focus { border-color: var(--deep); }
 textarea.input { resize: none; min-height: 88px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
-  min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid var(--line); background: #fff;
+  min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid var(--line); background:var(--card);
   display: inline-flex; align-items: center; gap: 6px; font-size: 15px;
 }
 .chip.is-on { border-color: var(--deep); background: color-mix(in srgb, var(--tint) 70%, #fff); color: var(--deep); font-weight: 700; }
@@ -161,7 +161,7 @@ textarea.input { resize: none; min-height: 88px; }
   background: rgba(30, 24, 26, .45); padding: 20px;
 }
 .intro__card {
-  width: 100%; max-width: 360px; background: #fff; border-radius: 26px; padding: 22px 20px 18px; text-align: center;
+  width: 100%; max-width: 360px; background:var(--card); border-radius: 26px; padding: 22px 20px 18px; text-align: center;
   animation: pop .3s ease-out;
 }
 .intro__card .char { margin: 0 auto 8px; width: 140px; height: 140px; }
@@ -199,3 +199,19 @@ textarea.input { resize: none; min-height: 88px; }
 }
 
 .privacy .credit { display: inline-block; margin-top: 4px; font-weight: 700; color: var(--deep); opacity: .8; }
+
+/* —— 夜间模式（和网站同一套：墨蓝底 + 青粉霓虹点缀；角色浅色主题色自动压暗） —— */
+html[data-theme="dark"] { color-scheme: dark; --bg: #12131B; --card: #1E2030; --ink: #F2F2F7; --ink-2: #A9ABBD; --line: rgba(255,255,255,.09); }
+html[data-theme="dark"] body { background: color-mix(in srgb, var(--tint) 10%, #0E0F16); }
+html[data-theme="dark"] .app { box-shadow: 0 0 60px rgba(0,0,0,.5); }
+html[data-theme="dark"] .bar { background: color-mix(in srgb, var(--bg) 85%, transparent); }
+html[data-theme="dark"] .bubble { box-shadow: 0 0 0 .5px rgba(255,255,255,.1), 0 6px 20px rgba(0,0,0,.4); }
+html[data-theme="dark"] .card, html[data-theme="dark"] .tile, html[data-theme="dark"] .post, html[data-theme="dark"] .slot, html[data-theme="dark"] .opt { box-shadow: 0 0 0 .5px rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.35); }
+html[data-theme="dark"] .item, html[data-theme="dark"] .apk, html[data-theme="dark"] .entry, html[data-theme="dark"] .strip__cell, html[data-theme="dark"] .cal__d { background: rgba(255,255,255,.05); }
+html[data-theme="dark"] .chip.is-on, html[data-theme="dark"] .opt.on { background: color-mix(in srgb, var(--deep) 35%, #1E2030); color: #fff; }
+html[data-theme="dark"] .btn:not(.btn--main) { color: color-mix(in srgb, var(--deep) 45%, #fff); border-color: color-mix(in srgb, var(--deep) 60%, #fff); }
+html[data-theme="dark"] .bar__back, html[data-theme="dark"] .big, html[data-theme="dark"] .hud, html[data-theme="dark"] .privacy .credit, html[data-theme="dark"] .room__name { color: color-mix(in srgb, var(--deep) 45%, #fff); }
+html[data-theme="dark"] .playfield { filter: brightness(.92); }
+html[data-theme="dark"] .overlay { background: rgba(18,19,27,.82); }
+html[data-theme="dark"] .room { background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 18%, #191B26) 0 64%, color-mix(in srgb, var(--deep) 30%, #12131B) 64% 100%) !important; }
+html[data-theme="dark"] .toast { background: rgba(255,255,255,.92); color: #12131B; }

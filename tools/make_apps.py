@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-V = '20261201c'
+V = '20261202b'
 
 data_js = (ROOT / 'data.js').read_text(encoding='utf-8')
 chars_js = (ROOT / 'app/chars.js').read_text(encoding='utf-8')
@@ -53,6 +53,7 @@ def page(title, tint, root, cid, app, scripts, manifest=True, icon='../icon-192.
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="{title.split(' · ')[0]}">
   <link rel="stylesheet" href="{root}app/core.css?v={V}">
+  <script>try{{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 </head>
 <!-- 自动生成：python3 tools/make_apps.py · 文字请改 app/chars.js -->
 <body>

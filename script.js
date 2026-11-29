@@ -147,6 +147,28 @@ function initScrubText() {
 /* --------------------------------------------------------------------------
    导航栏
    -------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------
+   夜间模式：点按钮后，新主题从按钮的位置画圆铺满整页（像 Telegram 那样）
+   不支持 View Transitions 的浏览器：颜色柔和过渡
+   -------------------------------------------------------------------------- */
+function toggleTheme(btn) {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  const apply = () => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+    $('meta[name="theme-color"]')?.setAttribute('content', dark ? '#12131B' : (document.body.dataset.page === 'character' && currentChar ? currentChar.tint : '#FBF8F2'));
+  };
+  const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('theme-anim'); apply(); setTimeout(() => document.documentElement.classList.remove('theme-anim'), 600); return;
+  }
+  document.startViewTransition(apply).ready.then(() => {
+    document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'cubic-bezier(.22,.61,.36,1)', pseudoElement: '::view-transition-new(root)' });
+  });
+}
+
 function renderNav(prefix = '') {
   const n = UI.nav;
   $('#nav').innerHTML = `
@@ -160,6 +182,10 @@ function renderNav(prefix = '') {
         <a href="${prefix}#making">${L(n.making)}</a>
         <a href="${prefix}#team">${L(n.team)}</a>
       </nav>
+      <button class="theme-btn" type="button" aria-label="夜间模式 / 다크 모드" title="夜间模式 / 다크 모드">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>
+      </button>
       <button class="lang-btn" type="button" aria-label="切换语言 / 언어 변경"><span>中</span><span>한</span></button>
       <button class="nav__toggle" type="button" aria-label="菜单" aria-expanded="false"><span></span><span></span></button>
     </div>`;
@@ -169,6 +195,7 @@ function renderNav(prefix = '') {
     e.currentTarget.setAttribute('aria-expanded', open);
   });
   $$('.nav__links a', nav).forEach(a => a.addEventListener('click', () => nav.classList.remove('is-open')));
+  $('.theme-btn', nav).addEventListener('click', e => toggleTheme(e.currentTarget));
   $('.lang-btn', nav).addEventListener('click', () => {
     setLang(getLang() === 'zh' ? 'ko' : 'zh');
     if (document.body.dataset.page === 'character') setCharacterTitle();
@@ -1253,7 +1280,7 @@ function renderCharacter() {
         </div>` : ''}
         ${c.douyin ? `
         <!-- 角色设计者的抖音 -->
-        <div class="insta insta--dy block-gap" data-reveal="scale">
+        <div class="insta block-gap" data-reveal="scale">
           <div class="insta__info">
             <span class="insta__badge"><i class="dy__logo" aria-hidden="true">♪</i>${L({ zh: '抖音', ko: '더우인' })} · ${c.member.zh} ${c.member.ko}</span>
             <a class="insta__handle" href="${c.douyin}" target="_blank" rel="noopener">${L({ zh: `${c.name.zh}的抖音`, ko: `${c.name.ko}의 더우인` })}</a>

@@ -18,7 +18,7 @@
     .mc.is-up,.mc.is-ok{transform:rotateY(180deg)}
     .mc__f,.mc__b{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
     .mc__b{background:var(--deep);color:#fff;font-size:22px;font-weight:800;opacity:.9}
-    .mc__f{background:#fff;transform:rotateY(180deg);box-shadow:inset 0 0 0 2px var(--line)}
+    .mc__f{background:var(--card);transform:rotateY(180deg);box-shadow:inset 0 0 0 2px var(--line)}
     .mc__f img{width:86%;height:86%;object-fit:contain}
     .mc.is-ok .mc__f{box-shadow:inset 0 0 0 3px var(--deep)}
     .holes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
@@ -46,7 +46,7 @@
     .fcard__s{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:10px}
     .fcard__back{background:var(--deep);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
     .fcard__back img{width:120px}
-    .fcard__front{background:#fff;transform:rotateY(180deg);box-shadow:0 10px 30px rgba(0,0,0,.1),inset 0 0 0 3px var(--tint)}
+    .fcard__front{background:var(--card);transform:rotateY(180deg);box-shadow:0 10px 30px rgba(0,0,0,.1),inset 0 0 0 3px var(--tint)}
     .fcard__type{font-size:30px;font-weight:800;color:var(--deep)}
     .opt{display:flex;flex-direction:column;gap:10px}
     .opt .btn{justify-content:flex-start;text-align:left;font-weight:600;min-height:56px;padding:10px 18px;line-height:1.35}
@@ -835,7 +835,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
     const st = document.createElement('style');
     st.textContent = `.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:0 auto;width:100%}
-      .pad button{min-height:52px;border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:20px;color:var(--deep)}
+      .pad button{min-height:52px;border-radius:16px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:20px;color:var(--deep)}
       .pad button:active{transform:scale(.94);background:var(--tint)}`;
     document.head.appendChild(st);
     draw(); reset(); render(); say(G.ready, 'happy', 'wave');
