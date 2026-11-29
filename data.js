@@ -382,6 +382,7 @@ const CHARACTERS = [
     name: { zh: '奶企', ko: '우유 펭귄' },
     role: { zh: '秩序规划师', ko: '질서 계획자' },
     member: { zh: '陈舒新', ko: '첸슈신', sid: '202323119' },
+    ig: 'penguin.1141953',   /* 角色设计者的 Instagram */
     tint: '#DEE4EA', deep: '#4C5F73',
     palette: ['#FDFEEE', '#CAD0D4', '#B3B0B6', '#F0C296', '#5F312F'],
     word: { zh: '严谨', ko: '엄격' },
