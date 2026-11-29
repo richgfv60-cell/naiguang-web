@@ -1276,7 +1276,7 @@ function renderCharacter() {
             <a class="insta__btn" href="https://www.instagram.com/${c.ig}/" target="_blank" rel="noopener">${L({ zh: '在 Instagram 关注', ko: '인스타그램에서 팔로우' })} <span aria-hidden="true">↗</span></a>
           </div>
           ${c.igQr ? `<a class="insta__qr" href="https://www.instagram.com/${c.ig}/" target="_blank" rel="noopener" aria-label="Instagram @${c.ig}">
-            <img src="${img(c, c.igQr)}" alt="Instagram QR @${c.ig}" loading="lazy"><span>${L({ zh: '手机扫码关注', ko: '휴대폰으로 스캔' })}</span></a>` : ''}
+            <img class="qr-light" src="${img(c, c.igQr)}" alt="Instagram QR @${c.ig}" loading="lazy"><img class="qr-dark" src="${img(c, c.igQr.replace('.png', '-dark.png'))}" alt="Instagram QR @${c.ig}" loading="lazy"><span>${L({ zh: '手机扫码关注', ko: '휴대폰으로 스캔' })}</span></a>` : ''}
         </div>` : ''}
         ${c.douyin ? `
         <!-- 角色设计者的抖音 -->
@@ -1289,7 +1289,7 @@ function renderCharacter() {
             <a class="insta__btn" href="${c.douyin}" target="_blank" rel="noopener">${L({ zh: '在抖音关注', ko: '더우인에서 팔로우' })} <span aria-hidden="true">↗</span></a>
           </div>
           ${c.dyQr ? `<a class="insta__qr" href="${c.douyin}" target="_blank" rel="noopener" aria-label="抖音 QR">
-            <img src="${img(c, c.dyQr)}" alt="抖音 QR" loading="lazy"><span>${L({ zh: '抖音扫码关注', ko: '더우인으로 스캔' })}</span></a>` : ''}
+            <img class="qr-light" src="${img(c, c.dyQr)}" alt="抖音 QR" loading="lazy"><img class="qr-dark" src="${img(c, c.dyQr.replace('.png', '-dark.png'))}" alt="抖音 QR" loading="lazy"><span>${L({ zh: '抖音扫码关注', ko: '더우인으로 스캔' })}</span></a>` : ''}
         </div>` : ''}
         <!-- 上一位 · 下一位（各自用自己的主题色） -->
         <div class="pager">

@@ -32,15 +32,15 @@ def grad(x, y, w, stops):
     return stops[-1][1]
 
 
-def make(url, out, style):
+def make(url, out, style, dark=False):
     q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H, border=0, box_size=1)
     q.add_data(url); q.make(fit=True)
     m = np.array(q.get_matrix(), dtype=bool); n = m.shape[0]
     S = 40; pad = S * 4; W = n * S + pad * 2
-    if True:   # 抖音二维码也用同一套渐变，和其他组员保持一致
+    if not dark:   # 白天：白底 + 橙粉紫渐变（抖音也用同一套，和其他组员保持一致）
         bg = (255, 255, 255); stops = [(0, (240, 120, 30)), (.45, (232, 78, 50)), (.75, (214, 40, 100)), (1, (150, 40, 160))]
-    else:
-        bg = (22, 24, 35); stops = [(0, (37, 244, 238)), (.5, (255, 255, 255)), (1, (254, 44, 85))]
+    else:          # 夜间：墨蓝底 + 青 → 白 → 粉 的霓虹圆点（反色二维码）
+        bg = (22, 24, 35); stops = [(0, (37, 244, 238)), (.5, (240, 244, 255)), (1, (254, 44, 85))]
     im = Image.new('RGB', (W, W), bg); d = ImageDraw.Draw(im)
     finder = lambda r, c: (r < 7 and c < 7) or (r < 7 and c >= n - 7) or (r >= n - 7 and c < 7)
     cx = cy = n // 2; hole = max(4, n // 4) // 2 * 2 + 1   # 中间留空放标志（纠错等级 H 可以容忍）
@@ -75,7 +75,7 @@ def make(url, out, style):
     # 自检：用 ZXing（手机扫码常用的解码库）在几种尺寸下都要扫得出来
     got = None
     for sz in (720, 360, 240):
-        r = zxingcpp.read_barcodes(im.resize((sz, sz)))
+        r = zxingcpp.read_barcodes(im.resize((sz, sz)), try_invert=True)
         t = r[0].text if r else ''
         if t != url: return t
         got = t
@@ -85,10 +85,9 @@ def make(url, out, style):
 for m in re.finditer(r"id: '(\w+)', no:.*?(?=\n  \{\n    id:|\n\];)", data, re.S):
     cid, block = m[1], m[0]
     ig = re.search(r"ig: '([^']+)'", block); dy = re.search(r"douyin: '([^']+)'", block)
-    if cid in KEEP: continue
-    if ig:
-        url = f'https://www.instagram.com/{ig[1]}/'; got = make(url, ROOT / f'assets/{cid}/ig-qr.png', 'ig')
-        print(cid, 'ig', 'OK' if got == url else f'SCAN FAILED: {got!r}')
-    if dy:
-        url = dy[1]; got = make(url, ROOT / f'assets/{cid}/dy-qr.png', 'dy')
-        print(cid, 'douyin', 'OK' if got == url else f'SCAN FAILED: {got!r}')
+    for kind, url, style in ([('ig', f'https://www.instagram.com/{ig[1]}/', 'ig')] if ig else []) + ([('dy', dy[1], 'dy')] if dy else []):
+        if cid not in KEEP:
+            got = make(url, ROOT / f'assets/{cid}/{kind}-qr.png', style)
+            print(cid, kind, 'light', 'OK' if got == url else f'SCAN FAILED: {got!r}')
+        got = make(url, ROOT / f'assets/{cid}/{kind}-qr-dark.png', style, dark=True)   # 夜间模式用（奶兔也生成）
+        print(cid, kind, 'dark ', 'OK' if got == url else f'SCAN FAILED: {got!r}')

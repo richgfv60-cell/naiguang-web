@@ -1304,8 +1304,6 @@ html[data-theme="dark"] .insta__handle { background: var(--neon); -webkit-backgr
 html[data-theme="dark"] .insta__badge { color: #E8E8F0; }
 html[data-theme="dark"] .insta__text { color: var(--ink-2); }
 html[data-theme="dark"] .insta__faces img { border-color: #262838; }
-html[data-theme="dark"] .insta__qr { background: #FFFFFF; }
-html[data-theme="dark"] .insta__qr span { color: #6E6E73; }
 html[data-theme="dark"] .trip-card__btn--ghost { background: transparent; color: #9FD38A; box-shadow: inset 0 0 0 2px rgba(159, 211, 138, .5); }
 html[data-theme="dark"] .nav { box-shadow: 0 .5px 0 rgba(255, 255, 255, .08); }
 html[data-theme="dark"] .lnav { box-shadow: 0 10px 34px rgba(0, 0, 0, .5), inset 0 0 0 .5px rgba(255, 255, 255, .12); }
@@ -1338,3 +1336,11 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transit
 html[data-theme="dark"] .intro__glow { background: radial-gradient(circle, rgba(37, 244, 238, .16) 0%, rgba(120, 80, 200, .14) 30%, rgba(254, 44, 85, .08) 48%, transparent 66%) !important; }
 html[data-theme="dark"] .intro__spot { background: radial-gradient(circle, rgba(37, 244, 238, .12) 0%, rgba(254, 44, 85, .08) 40%, transparent 70%) !important; }
 html[data-theme="dark"] .intro__h1 { background: linear-gradient(180deg, #FFFFFF 20%, #C9B8E8 100%); -webkit-background-clip: text; background-clip: text; }
+
+/* 二维码：白天用白底版，夜间换成墨蓝底的霓虹版（两张都能扫） */
+.insta__qr .qr-dark { display: none; }
+html[data-theme="dark"] .insta__qr .qr-light { display: none; }
+html[data-theme="dark"] .insta__qr .qr-dark { display: block; }
+html[data-theme="dark"] .insta__qr { background: #161823; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 14px 40px rgba(0, 0, 0, .5), 0 0 40px rgba(37, 244, 238, .08); }
+html[data-theme="dark"] .insta__qr img { border-radius: 10px; }
+html[data-theme="dark"] .insta__qr span { background: linear-gradient(90deg, #25F4EE, #FFFFFF 50%, #FE2C55); -webkit-background-clip: text; background-clip: text; color: transparent; }
