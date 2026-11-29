@@ -8,7 +8,7 @@
   const { c, cfg, L, t, esc, load, save, dayKey, face, react, say, toast, sfx, pick } = NG;
   const G = NG.appCfg.game || cfg.game;
   const mode = NG.appCfg.mode;
-  const main = NG.shell({ mute: ['catch', 'whack', 'match', 'reaction', 'hop', 'ice', 'snake'].includes(mode), small: true });
+  const main = NG.shell({ mute: ['catch', 'whack', 'match', 'reaction', 'hop', 'ice', 'snake', 'cups'].includes(mode), small: true });
   const data = load();
   const T = (zh, ko) => [zh, ko];
   const style = document.createElement('style');
@@ -841,5 +841,105 @@
     draw(); reset(); render(); say(G.ready, 'happy', 'wave');
   }
 
-  ({ ball, fortune, quiz, match, reaction, whack, hop, ice, snake, catch: catchGame })[mode]();
+  /* ===================================================== cups 三杯猜球（王泓森的想法）
+     专注力训练：红色珠子放进一只杯子 → 杯子交换位置 → 点出珠子在哪只杯。
+     答对进下一关（换得更多、更快）；答错本局结束。按天记录「专注力训练 DAY n」。 */
+  function cups() {
+    const SLOT = [.2, .5, .8];
+    let order, ballCup, level, busy, cupEls, ballEl, stageEl;
+    data.days = data.days || [];
+    const dayNo = () => data.days.length + (data.days.includes(dayKey()) ? 0 : 1);
+    function draw() {
+      main.innerHTML = `
+        <div class="hud"><span>${L(T(`专注力训练 DAY ${dayNo()}`, `집중력 훈련 DAY ${dayNo()}`))}</span><span id="best"></span></div>
+        <div class="playfield" id="cupStage" style="aspect-ratio:4/3;background:radial-gradient(ellipse at 50% 85%,#F7E6D2 0 35%,transparent 36%),linear-gradient(180deg,#FFF6EC,#F6E0C8)">
+          <div class="cup-q" id="q"></div>
+          <div class="ball" id="ball"></div>
+          ${[0, 1, 2].map(i => `<button class="cup" data-cup="${i}" aria-label="cup"><span class="cup__body"></span></button>`).join('')}
+          <div class="cup-nums">${[1, 2, 3].map(n => `<span>${n}</span>`).join('')}</div>
+          <div class="overlay" id="ov"><h2>${L(NG.appCfg.name)}</h2><p>${L(G.ready)}</p><button class="btn btn--main btn--xl" id="go">${L(T('开始训练', '훈련 시작'))}</button></div>
+        </div>
+        <p class="muted center" id="lv"></p>`;
+      stageEl = main.querySelector('#cupStage'); ballEl = main.querySelector('#ball'); showBest();
+      cupEls = [...main.querySelectorAll('.cup')];
+    }
+    function showBest() { main.querySelector('#best').innerHTML = `${L(T('最佳', '최고'))} ${data.best ? L(T(`第 ${data.best} 关`, `${data.best}단계`)) : '—'}`; }
+    function place(cup, x, lift = 0, y = 0) { cupEls[cup].style.left = (x * 100) + '%'; cupEls[cup].style.transform = `translate(-50%, ${-lift - y}px)`; }
+    function layout() { order.forEach((cup, slot) => place(cup, SLOT[slot])); }
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    function anim(T, fn) { return new Promise(res => { const t0 = performance.now(); (function f(now) { const k = Math.min(1, (now - t0) / T); fn(k); if (k < 1) requestAnimationFrame(f); else res(); })(t0); }); }
+    async function lift(cup, show) {
+      const slot = order.indexOf(cup);
+      if (show && cup === ballCup) { ballEl.style.left = (SLOT[slot] * 100) + '%'; ballEl.style.opacity = 1; }
+      await anim(260, k => place(cup, SLOT[slot], k * 70));
+      await wait(show ? 650 : 300);
+      await anim(260, k => place(cup, SLOT[slot], (1 - k) * 70));
+      ballEl.style.opacity = 0;
+    }
+    async function swap(a, b, T) {                                   // 交换两个位置上的杯子：一个从上面绕，一个从下面绕
+      const ca = order[a], cb = order[b], xa = SLOT[a], xb = SLOT[b], h = 34 + Math.abs(a - b) * 10;
+      await anim(T, k => { const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, s = Math.sin(Math.PI * k) * h;
+        place(ca, xa + (xb - xa) * e, 0, s); place(cb, xb + (xa - xb) * e, 0, -s * .6); });
+      order[a] = cb; order[b] = ca;
+    }
+    function q(text) { main.querySelector('#q').innerHTML = text ? L(text) : ''; }
+    async function round() {
+      busy = true; cupEls.forEach(el => el.classList.remove('pick', 'good', 'bad'));
+      const swaps = 3 + level * 2, T = Math.max(170, 520 - level * 45);
+      main.querySelector('#lv').innerHTML = L(T_(`第 ${level} 关 · 交换 ${swaps} 次`, `${level}단계 · ${swaps}번 섞기`));
+      ballCup = Math.floor(Math.random() * 3);
+      q(pick(G.watch)); say(pick(G.watch), 'surprised');
+      await lift(ballCup, true); await wait(250); q(null);
+      for (let i = 0; i < swaps; i++) {
+        const a = Math.floor(Math.random() * 3); let b = Math.floor(Math.random() * 2); if (b >= a) b++;
+        sfx('tap'); await swap(Math.min(a, b), Math.max(a, b), T);
+      }
+      q(pick(G.ask)); say(pick(G.ask), 'happy'); busy = false; stageEl.classList.add('asking');
+    }
+    const T_ = (zh, ko) => [zh, ko];
+    async function guess(cup) {
+      if (busy) return; busy = true; stageEl.classList.remove('asking'); q(null);
+      const ok = cup === ballCup;
+      cupEls[cup].classList.add(ok ? 'good' : 'bad');
+      if (!ok) cupEls[ballCup].classList.add('pick');
+      await lift(ballCup, true);
+      if (ok) {
+        sfx('good'); level++; say(pick(G.right), 'proud', 'jump'); NG.celebrate();
+        if (level - 1 > (data.best || 0)) { data.best = level - 1; save(data); showBest(); }
+        await wait(500); round();
+      } else {
+        sfx('bad'); say(pick(G.wrong), 'sad', 'shake');
+        const sc = level - 1; if (!data.days.includes(dayKey())) data.days.push(dayKey()); data.last = dayKey(); save(data);
+        await wait(700);
+        const ov = main.querySelector('#ov'); ov.hidden = false;
+        ov.innerHTML = `<h2>${L(T_(`过了 ${sc} 关`, `${sc}단계 통과`))}</h2><p>${L(endLine(sc, 6, 3))}</p><p class="muted">${L(T_(`今天是专注力训练 DAY ${data.days.length}`, `오늘은 집중력 훈련 DAY ${data.days.length}`))}</p>
+          <button class="btn btn--main btn--xl" id="go">${L(T_('再练一次', '한 번 더'))}</button>`;
+        say(endLine(sc, 6, 3), endFace(sc, 6, 3), 'bounce'); sfx('end');
+      }
+    }
+    function start() { main.querySelector('#ov').hidden = true; level = 1; order = [0, 1, 2]; layout(); round(); }
+    main.addEventListener('click', e => {
+      if (e.target.closest('#go')) return start();
+      const c = e.target.closest('[data-cup]'); if (c && !busy && stageEl.classList.contains('asking')) guess(+c.dataset.cup);
+    });
+    const st = document.createElement('style');
+    st.textContent = `
+      .cup{position:absolute;bottom:20%;width:24%;aspect-ratio:1/1.05;padding:0;border:0;background:none;will-change:left,transform}
+      .cup__body{position:absolute;inset:0;border-radius:20% 20% 8% 8%/26% 26% 8% 8%;clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);
+        background:linear-gradient(90deg,#9AA3AD,#D7DCE1 38%,#BCC3CB 62%,#8D96A0);box-shadow:inset 0 -10px 0 rgba(0,0,0,.08)}
+      .cup__body::before{content:"";position:absolute;left:16%;right:16%;top:-4%;height:16%;border-radius:50%;background:#C9CED4;box-shadow:inset 0 2px 0 rgba(255,255,255,.6)}
+      .cup::after{content:"";position:absolute;left:4%;right:4%;bottom:-6%;height:10%;border-radius:50%;background:rgba(80,60,40,.14);z-index:-1}
+      .asking .cup{cursor:pointer}.asking .cup:hover .cup__body{filter:brightness(1.06)}
+      .cup.good .cup__body{background:linear-gradient(90deg,#7DBE8C,#C9EBCF 40%,#A8DAB2 62%,#6FAE7E)}
+      .cup.bad .cup__body{background:linear-gradient(90deg,#C99090,#F0CFCF 40%,#E2B2B2 62%,#B88080)}
+      .ball{position:absolute;bottom:21%;width:9%;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);opacity:0;transition:opacity .15s;
+        background:radial-gradient(circle at 35% 30%,#fff 0 12%,#FF6B5E 22%,#D62F2F 70%,#A31F1F);box-shadow:0 0 14px rgba(255,90,80,.55)}
+      .cup-nums{position:absolute;left:0;right:0;bottom:6%;display:flex;justify-content:space-around;padding:0 8%;font-weight:800;color:var(--deep);opacity:.7}
+      .cup-q{position:absolute;top:8%;left:0;right:0;text-align:center;font-weight:800;font-size:20px;color:var(--deep)}`;
+    document.head.appendChild(st);
+    draw(); order = [0, 1, 2]; layout(); say(G.ready, 'happy', 'wave');
+    NG._cups = () => ({ ballCup, busy, order: [...order] });
+  }
+
+  ({ ball, fortune, quiz, match, reaction, whack, hop, ice, snake, cups, catch: catchGame })[mode]();
 })();

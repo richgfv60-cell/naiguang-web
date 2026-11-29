@@ -525,6 +525,7 @@ const CHARACTERS = [
     name: { zh: '奶狐', ko: '우유 여우' },
     role: { zh: '创意策划员', ko: '크리에이티브 기획자' },
     member: { zh: '王泓森', ko: '왕홍선', sid: '202323121' },
+    ig: 'hsww6668',   /* 角色设计者的 Instagram */
     tint: '#FDDCC0', deep: '#B4552E',
     palette: ['#FDFCF0', '#FBDAAD', '#FCBF92', '#EDA484', '#6D322D'],
     word: { zh: '灵动', ko: '재기발랄' },

@@ -96,6 +96,14 @@
   "pkg": "town.cream.naihu.b"
  },
  {
+  "flavor": "naihuc",
+  "id": "naihu",
+  "k": "c",
+  "mode": "cups",
+  "name": "三杯猜球",
+  "pkg": "town.cream.naihu.c"
+ },
+ {
   "flavor": "naicanga",
   "id": "naicang",
   "k": "a",
