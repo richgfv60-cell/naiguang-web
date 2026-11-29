@@ -414,18 +414,14 @@ const APP_LEADER = 'naitu';   // 组长 = 奶兔的设计者
 /* 这些角色的应用是组员自己的想法：房间里所有应用都署组员本人（奶兔是组长自己的） */
 const APP_OWN = [];   // 实操 1 · 实操 2 都只写组长；组员出创意的应用用 idea: 标注
 APP_OWN.forEach(id => ['appA', 'appB', 'appC', 'appD'].forEach(k => { if (APPS[id][k] && !APPS[id][k].by && !APPS[id][k].idea) APPS[id][k].by = id; }));
-/* idea: 组员出的创意、由组长和 Claude 做出来 → 「创意：组员 · 制作：组长」 */
+/* 署名：创意 = 出点子的组员（idea:），默认是这个角色的设计者；制作 = 王嘉诚 */
+Object.keys(APPS).forEach(id => ['appA', 'appB', 'appC', 'appD'].forEach(k => { if (APPS[id][k]) APPS[id][k].owner = id; }));
 function appCredit(app) {
   const mem = id => CHARACTERS.find(c => c.id === id).member;
-  const lead = mem(APP_LEADER);
-  if (app && app.idea) {
-    const m = mem(app.idea);
-    return { zh: `创意：${m.zh} · 制作：${lead.zh}`, ko: `아이디어: ${m.ko} · 제작: ${lead.ko}` };
-  }
-  const id = (app && app.by) || APP_LEADER, m = mem(id);
-  return id === APP_LEADER
-    ? { zh: `制作：${m.zh}`, ko: `제작: ${m.ko}` }
-    : { zh: `制作：${m.zh}`, ko: `제작: ${m.ko}` };
+  const lead = mem(APP_LEADER), ideaId = (app && (app.idea || app.owner)) || APP_LEADER;
+  if (ideaId === APP_LEADER) return { zh: `创意 · 制作：${lead.zh}`, ko: `아이디어 · 제작: ${lead.ko}` };
+  const m = mem(ideaId);
+  return { zh: `创意：${m.zh} · 制作：${lead.zh}`, ko: `아이디어: ${m.ko} · 제작: ${lead.ko}` };
 }
 /* 这个角色的所有应用：[['a', appA], ['b', appB], ['c', appC]…] */
 function appList(cfg) { return ['a', 'b', 'c', 'd'].map(k => [k, cfg['app' + k.toUpperCase()]]).filter(x => x[1]); }
