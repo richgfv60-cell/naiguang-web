@@ -1207,3 +1207,52 @@ a.next-link:hover { transform: translateY(-4px); }
 .insta--dy .insta__btn { background: linear-gradient(90deg, #25F4EE, #FE2C55); color: #121320; box-shadow: 0 8px 20px rgba(254, 44, 85, .3); }
 .insta--dy .insta__qr { background: #161823; }
 .insta--dy .insta__qr span { color: #B9BAC8; }
+
+/* ---------- 上一位 · 下一位（各自用自己的主题色） ---------- */
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+.pager .next-link { margin-top: 0; overflow: hidden; position: relative; }
+.pager .next-link::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 80% 50%, rgba(255, 255, 255, .2), transparent 60%); opacity: 0; transition: opacity .5s var(--ease); }
+.pager .next-link--prev::after { background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, .2), transparent 60%); }
+.pager .next-link:hover::after { opacity: 1; }
+.pager .next-link img { transition: transform .6s var(--ease); }
+.pager .next-link:hover img { transform: translateY(-4px) scale(1.06) rotate(-3deg); }
+.pager .next-link--prev:hover img { transform: translateY(-4px) scale(1.06) rotate(3deg); }
+.next-link--prev { justify-content: flex-start; }
+@media (max-width: 733px) {
+  .pager { gap: 10px; }
+  .pager .next-link { padding: 18px 16px; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .pager .next-link:not(.next-link--prev) { align-items: flex-end; text-align: right; }
+  .pager .next-link img { height: 64px; order: -1; }
+  .pager .next-link__name { font-size: 20px; }
+}
+
+/* ---------- 角色页快捷导航（磨砂玻璃悬浮条） ---------- */
+.lnav {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60;
+  display: flex; align-items: center; gap: 4px; width: max-content; max-width: calc(100vw - 24px); padding: 6px;
+  border-radius: 999px; background: rgba(251, 248, 242, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .12), inset 0 0 0 .5px rgba(0, 0, 0, .08);
+  transform: translate(-50%, 140%); opacity: 0; pointer-events: none; transition: transform .6s var(--ease), opacity .4s var(--ease);
+}
+.lnav.is-shown { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.lnav__track { position: relative; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+.lnav__track::-webkit-scrollbar { display: none; }
+.lnav__pill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--c-deep); opacity: 0;
+  transition: transform .45s var(--ease), width .45s var(--ease), opacity .3s; z-index: 0; }
+.lnav__item { position: relative; z-index: 1; flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink-2); white-space: nowrap; transition: color .3s; }
+.lnav__item:hover { color: var(--ink); }
+.lnav__item.is-on { color: #fff; }
+.lnav__char, .lnav__top { flex: none; height: 40px; min-width: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  font-size: 18px; font-weight: 700; color: var(--cd, var(--ink-2)); background: rgba(255, 255, 255, .75); transition: transform .3s var(--ease), background .3s; }
+.lnav__char { padding: 0 8px; }
+.lnav__char img { width: 28px; height: 28px; object-fit: contain; }
+.lnav__char:hover, .lnav__top:hover { transform: scale(1.06); background: #fff; }
+.lnav__top { font-size: 16px; color: var(--ink-2); }
+@media (max-width: 733px) { .lnav__char img { display: none; } .lnav__char { padding: 0; } .lnav__item { padding: 0 11px; font-size: 13px; } .page-character .footer { padding-bottom: 84px; } }
+
+/* 切换居民：页面淡出，新页面从下往上浮现 */
+.page-character #app { animation: page-in .7s var(--ease) backwards; }
+body.is-leaving #app { opacity: 0; transform: translateY(-12px); transition: opacity .28s ease, transform .28s ease; }
+body.is-leaving .lnav { opacity: 0; transition: opacity .2s; }
+@keyframes page-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .page-character #app, body.is-leaving #app { animation: none; transition: none; transform: none; } .lnav { transition: none; } }

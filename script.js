@@ -874,6 +874,78 @@ function initCastInteract() {
    角色详情页
    ========================================================================== */
 let currentChar;
+/* --------------------------------------------------------------------------
+   角色页快捷导航（苹果产品页那种悬浮分段栏）
+   - 滚过首屏后从底部浮出；点分段平滑滚到那一节，当前所在的一节高亮（滑块跟着动）
+   - 两头的 ‹ › 切换上一位 / 下一位居民，↑ 回到顶部
+   - 键盘：← → 切换居民，J / K 下一节 / 上一节
+   -------------------------------------------------------------------------- */
+const SECTION_NAMES = {
+  personality: { zh: '性格', ko: '성격' }, flaw: { zh: '弱点', ko: '약점' }, verbs: { zh: '动词', ko: '동사' }, reason: { zh: '理由', ko: '이유' },
+  transform: { zh: '变身', ko: '변신' }, palette: { zh: '配色', ko: '컬러' }, lab: { zh: '造型实验', ko: '실험' }, sheet: { zh: '表情', ko: '표정' },
+  poses: { zh: '姿势', ko: '포즈' }, comics: { zh: '漫画', ko: '만화' }, shorts: { zh: '视频', ko: '영상' }, apps: { zh: '应用', ko: '앱' }, credit: { zh: '设计者', ko: '디자이너' }
+};
+function goCharacter(id) {
+  document.body.classList.add('is-leaving');
+  setTimeout(() => { location.href = `character.html?id=${id}`; }, 280);
+}
+function initLocalNav(c, prev, next) {
+  const secs = Object.keys(SECTION_NAMES).map(k => $('#' + k)).filter(Boolean);
+  if (!secs.length) return;
+  const bar = document.createElement('nav');
+  bar.className = 'lnav'; bar.setAttribute('aria-label', '本页导航 / 페이지 이동');
+  bar.style.setProperty('--c-deep', c.deep); bar.style.setProperty('--c-tint', c.tint);
+  bar.innerHTML = `
+    <button class="lnav__char" data-go-char="${prev.id}" style="--cd:${prev.deep}" aria-label="上一位 / 이전 주민"><span>‹</span><img src="${img(prev, 'face/happy.png')}" alt=""></button>
+    <div class="lnav__track"><i class="lnav__pill"></i>
+      ${secs.map(sct => `<button class="lnav__item" data-sec="${sct.id}">${L(SECTION_NAMES[sct.id])}</button>`).join('')}
+    </div>
+    <button class="lnav__top" aria-label="回到顶部 / 맨 위로">↑</button>
+    <button class="lnav__char" data-go-char="${next.id}" style="--cd:${next.deep}" aria-label="下一位 / 다음 주민"><img src="${img(next, 'face/happy.png')}" alt=""><span>›</span></button>`;
+  document.body.appendChild(bar);
+  const track = $('.lnav__track', bar), pill = $('.lnav__pill', bar), items = $$('.lnav__item', bar);
+  let active = -1;
+  const navH = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 52);
+  function movePill() {
+    const b = items[active]; if (!b) { pill.style.opacity = 0; return; }
+    pill.style.opacity = 1; pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft}px)`;
+  }
+  function setActive(i) {
+    if (i === active) return; active = i;
+    items.forEach((b, k) => b.classList.toggle('is-on', k === i));
+    movePill();
+    const b = items[i]; if (b) track.scrollTo({ left: b.offsetLeft - track.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' });
+  }
+  function onScroll() {
+    const y = scrollY, vh = innerHeight, hero = $('#chHero');
+    bar.classList.toggle('is-shown', y > (hero ? hero.offsetHeight - vh * .6 : vh * .6));
+    let i = -1; secs.forEach((sct, k) => { if (sct.getBoundingClientRect().top < vh * .45) i = k; });
+    setActive(i);
+  }
+  const jump = i => { const sct = secs[Math.max(0, Math.min(secs.length - 1, i))]; window.scrollTo({ top: sct.getBoundingClientRect().top + scrollY - navH() - 8, behavior: 'smooth' }); };
+  bar.addEventListener('click', e => {
+    const it = e.target.closest('.lnav__item'); if (it) return jump(items.indexOf(it));
+    if (e.target.closest('.lnav__top')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { movePill(); onScroll(); });
+  document.querySelector('.lang-btn')?.addEventListener('click', () => setTimeout(movePill, 30));
+  addEventListener('keydown', e => {
+    if ((e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector('.zoom.is-open, .igv.is-open, .is-zoomed')) return;
+    if (e.key === 'ArrowLeft') goCharacter(prev.id);
+    else if (e.key === 'ArrowRight') goCharacter(next.id);
+    else if (e.key === 'j' || e.key === 'J') jump(active + 1);
+    else if (e.key === 'k' || e.key === 'K') jump(active - 1);
+  });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-go-char]'); if (!a || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); goCharacter(a.dataset.goChar);
+  });
+  addEventListener('pageshow', e => { if (e.persisted) document.body.classList.remove('is-leaving'); });   // 返回键回来时恢复
+  onScroll();
+}
+
 function setCharacterTitle() {
   document.title = `${tx(currentChar.name)} · ${tx(currentChar.role)} — ${tx(TOWN.name)}`;
 }
@@ -883,6 +955,7 @@ function renderCharacter() {
   const idx = Math.max(0, CHARACTERS.findIndex(c => c.id === id));
   const c = CHARACTERS[idx];
   const next = CHARACTERS[(idx + 1) % CHARACTERS.length];
+  const prev = CHARACTERS[(idx - 1 + CHARACTERS.length) % CHARACTERS.length];
   currentChar = c;
 
   const root = document.documentElement;
@@ -1191,10 +1264,17 @@ function renderCharacter() {
           ${c.dyQr ? `<a class="insta__qr" href="${c.douyin}" target="_blank" rel="noopener" aria-label="抖音 QR">
             <img src="${img(c, c.dyQr)}" alt="抖音 QR" loading="lazy"><span>${L({ zh: '抖音扫码关注', ko: '더우인으로 스캔' })}</span></a>` : ''}
         </div>` : ''}
-        <a class="next-link" href="character.html?id=${next.id}" data-reveal>
-          <div><div class="next-link__label">${L(UI.next)}</div><div class="next-link__name">${L(next.name)} ›</div></div>
-          <img src="${hero(next)}" alt="">
-        </a>
+        <!-- 上一位 · 下一位（各自用自己的主题色） -->
+        <div class="pager">
+          <a class="next-link next-link--prev" href="character.html?id=${prev.id}" data-go-char="${prev.id}" data-reveal style="--c-deep:${prev.deep};--c-tint:${prev.tint}">
+            <img src="${hero(prev)}" alt="">
+            <div><div class="next-link__label">${L({ zh: '上一位居民', ko: '이전 주민' })}</div><div class="next-link__name">‹ ${L(prev.name)}</div></div>
+          </a>
+          <a class="next-link" href="character.html?id=${next.id}" data-go-char="${next.id}" data-reveal style="--d:.08s;--c-deep:${next.deep};--c-tint:${next.tint}">
+            <div><div class="next-link__label">${L(UI.next)}</div><div class="next-link__name">${L(next.name)} ›</div></div>
+            <img src="${hero(next)}" alt="">
+          </a>
+        </div>
       </div>
     </section>`;
 
@@ -1207,6 +1287,8 @@ function renderCharacter() {
   $$('.swatch').forEach(btn => btn.addEventListener('click', () => {
     copyText(btn.dataset.hex).then(() => toast(`${tx(UI.copied)} ${btn.dataset.hex}`));
   }));
+
+  initLocalNav(c, prev, next);
 
   /* —— 首屏：名字退场 → 立绘放大 → 一句话出现 —— */
   const heroText = $('.ch-hero__text'), heroImg = $('.ch-hero__img'), heroLine = $('.ch-hero__line');
