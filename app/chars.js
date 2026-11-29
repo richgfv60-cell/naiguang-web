@@ -420,11 +420,11 @@ function appCredit(app) {
   const lead = mem(APP_LEADER);
   if (app && app.idea) {
     const m = mem(app.idea);
-    return { zh: `创意：${m.zh} · 制作：${lead.zh}（组长）`, ko: `아이디어: ${m.ko} · 제작: ${lead.ko} (조장)` };
+    return { zh: `创意：${m.zh} · 制作：${lead.zh}`, ko: `아이디어: ${m.ko} · 제작: ${lead.ko}` };
   }
   const id = (app && app.by) || APP_LEADER, m = mem(id);
   return id === APP_LEADER
-    ? { zh: `制作：${m.zh}（组长）`, ko: `제작: ${m.ko} (조장)` }
+    ? { zh: `制作：${m.zh}`, ko: `제작: ${m.ko}` }
     : { zh: `制作：${m.zh}`, ko: `제작: ${m.ko}` };
 }
 /* 这个角色的所有应用：[['a', appA], ['b', appB], ['c', appC]…] */
