@@ -34,6 +34,10 @@
     .tile__icon{width:64px;height:64px;border-radius:18px;background:var(--tint);display:flex;align-items:center;justify-content:center}
     .tile__icon img{width:52px;height:52px;object-fit:contain}
     .tile b{font-size:17px}
+    .apk-list{display:flex;flex-direction:column;gap:8px}
+    .apk{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:14px;background:var(--bg);text-decoration:none;color:var(--ink)}
+    .apk__i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+    .apk b{flex:1;font-size:15px}.apk small{color:var(--ink-2);font-weight:700}
     .tile__by{margin-top:auto;font-size:11px;font-weight:700;color:var(--deep);opacity:.75}
     .tile .tag{align-self:flex-start;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--bg);color:var(--deep);font-weight:700}
     .faces{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
@@ -69,6 +73,11 @@
         <p class="center" style="margin:4px 8px 0;color:var(--ink-2)">「${L(cfg.sentence)}」</p>
         <div><h3 style="margin:6px 4px 10px">${L(T('应用标签', '앱 탭'))}</h3>
           <div class="tabs">${appList(cfg).map(([k, a]) => tile(k, a)).join('')}</div></div>
+        ${window.AndroidBridge ? '' : `<div class="card">
+          <h3>🤖 ${L(T('安卓：单独安装每个应用', '안드로이드: 앱마다 따로 설치'))}</h3>
+          <div class="apk-list">${appList(cfg).map(([k, a]) => `<a class="apk" href="${NG.ROOT}download/apps/${c.id}-${k}.apk" download><i class="apk__i">⬇</i><b>${L(a.name)}</b><small>APK</small></a>`).join('')}</div>
+          <p class="muted" style="margin:8px 0 0">${L(T('装好后手机桌面上会出现这个应用自己的图标。安装时允许一次「未知来源」即可；iPhone 请用下面的「添加到主屏幕」。', '설치하면 홈 화면에 앱 아이콘이 따로 생겨요. 「출처를 알 수 없는 앱」을 한 번 허용하세요. iPhone은 아래 「홈 화면에 추가」를 써 주세요.'))}</p>
+        </div>`}
         <div class="card" id="install">
           <h3>📲 ${L(T('放到手机主屏幕', '홈 화면에 추가'))}</h3>
           ${standalone ? `<p>${L(T('已经在主屏幕上啦！', '이미 홈 화면에 있어요!'))}</p>` : `

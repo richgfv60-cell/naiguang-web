@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-V = '20261130b'
+V = '20261130c'
 
 data_js = (ROOT / 'data.js').read_text(encoding='utf-8')
 chars_js = (ROOT / 'app/chars.js').read_text(encoding='utf-8')
@@ -90,6 +90,7 @@ def icons(cid, tint, out):
         bg.save(out / name, optimize=True)
 
 
+APK_LIST = []   # 每个应用单独打一个 APK（android/app/apps.json）
 for ch in CHARS:
     cid = ch['id']
     base = ROOT / 'characters' / cid
@@ -107,4 +108,8 @@ for ch in CHARS:
         d.mkdir(parents=True, exist_ok=True)
         (d / 'index.html').write_text(page(f"{zh} · {ch['zh']}", ch['tint'], '../../../', cid, k, common + [js]), encoding='utf-8')
         (d / 'manifest.webmanifest').write_text(manifest(f"{zh} · {ch['zh']} · {ko}", zh, ch['tint'], '../'), encoding='utf-8')
+        APK_LIST.append({'flavor': f'{cid}{k}', 'id': cid, 'k': k, 'mode': mode, 'name': zh, 'pkg': f'town.cream.{cid}.{k}'})
     print(cid, ' '.join(f'{k}:{m}' for k, m, *_ in apps))
+
+(ROOT / 'android/app/apps.json').write_text(json.dumps(APK_LIST, ensure_ascii=False, indent=1), encoding='utf-8')
+print('apps.json:', len(APK_LIST), 'apps')

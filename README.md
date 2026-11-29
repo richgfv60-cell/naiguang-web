@@ -61,7 +61,7 @@
 | 奶熊 | 守护专注（专注计时）＋ 组员新增 `app-c/` 小石屋日记（董昊鑫） | 软垫接接乐（接掉落物） |
 | 奶小熊猫 | 小故事日记（一句话日记 + 月历） | 你是小镇里的谁（性格测试）＋ 组员新增 `app-c/` 小熊猫吃苹果（陶朝伟） |
 
-- **制作署名**：默认写「制作：王嘉诚（组长）」；奶企、奶海豹、奶熊是组员自己的想法，房间里所有应用署组员本人（`app/chars.js` 里的 `APP_OWN`）；单个应用也可以写 `by: '角色id'`。组员出创意、由组长做出来的应用写 `idea: '角色id'`，显示「创意：组员 · 制作：王嘉诚（组长）」。组员的新想法用 `appC` 新加，不替换原来的应用
+- **制作署名**：默认写「制作：王嘉诚（组长）」；实操 1 · 实操 2 都只写组长。组员出创意、由组长做出来的应用写 `idea: '角色id'`，显示「创意：组员 · 制作：王嘉诚（组长）」。组员的新想法用 `appC` 新加，不替换原来的应用
 - **改应用里的文字 / 台词**：只改 `app/chars.js`（每种情况 5 句台词，中文 + 韩文）
 - 功能代码：`app/record.js`（记录型）、`app/game.js`（游戏型）、`app/room.js`（我的房间）、`app/core.js`（反应规则表 `react()`、存储、语言切换）
 - 表情 PNG：`assets/角色id/face/`（happy / proud / sad / surprised / sleep / love，从表情表裁出来的）
@@ -74,6 +74,7 @@
 - 玩法：选一位居民 → 院子收三叶草 → 商店买便当（决定走多远）和道具（决定去哪里）→ 整理行李 → 居民自己出门，中途寄明信片，回来带特产
 - 设置里的「演示模式」：1 分钟变 1 秒，录视频用
 - 改目的地、道具、台词：只改 `trip/places.js`
-- 两个 APK：`trip/cream-trip.apk`（只有小游戏）、`download/cream-town.apk`（小镇应用：8 个房间 + 小游戏，打开后是 `apps.html`）
+- 每个应用单独一个 APK：`download/apps/角色id-a|b|c.apk`（21 个，房间和角色页都有下载按钮）。重新打包：`cd android && gradle assembleDebug`
+- 两个合集 APK：`trip/cream-trip.apk`（只有小游戏）、`download/cream-town.apk`（小镇应用：8 个房间 + 小游戏，打开后是 `apps.html`）
 - 重新打 APK（需要 Android SDK）：`cd android && gradle assembleTripDebug assembleTownDebug`，产物在 `android/app/build/outputs/apk/`，再分别复制到上面两个位置。打包时会自动把网页文件和表情 PNG 拷进 APK
 - `apps.html`：小镇应用合集页，可以「添加到主屏幕」；首页「小镇应用」下面的「放到手机主屏幕」卡片在 `app/install.js`

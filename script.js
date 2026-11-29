@@ -1143,6 +1143,10 @@ function renderCharacter() {
               <span class="app-room__go">›</span>
             </a>`).join('')}
         </div>
+        <div class="apk-row" data-reveal>
+          <span class="apk-row__t">🤖 ${L({ zh: '安卓单独安装', ko: '안드로이드 개별 설치' })}</span>
+          ${appList(APPS[c.id]).map(([k, a]) => `<a class="apk-chip" href="download/apps/${c.id}-${k}.apk" download>⬇ ${L(arr2(a.name))}</a>`).join('')}
+        </div>
         <a class="btn-room" href="characters/${c.id}/" data-reveal>${L({ zh: '进入我的房间 · 添加到主屏幕', ko: '내 방으로 · 홈 화면에 추가' })} ›</a>
       </div>
     </section>` : ''}

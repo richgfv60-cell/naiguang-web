@@ -1,10 +1,17 @@
+import groovy.json.JsonSlurper
+
 plugins {
     id 'com.android.application'
 }
 
-/* 一套代码打两个 APK：
+/* 一套代码打很多个 APK：
    - trip：小游戏「奶油镇·出门去」         → gradle assembleTripDebug
-   - town：小镇应用（8 个房间 + 小游戏）    → gradle assembleTownDebug */
+   - town：小镇应用（8 个房间 + 小游戏）    → gradle assembleTownDebug
+   - 每个小应用单独一个 APK（列表在 apps.json，由 tools/make_apps.py 生成）
+       例：奶兔的实操 1 → gradle assembleNaituaDebug；全部 → gradle assembleDebug */
+def site = rootProject.file('..')
+def APPS = new JsonSlurper().parse(file('apps.json'))
+
 android {
     namespace 'town.cream.trip'
     compileSdk 35
@@ -12,8 +19,8 @@ android {
     defaultConfig {
         minSdk 24
         targetSdk 35
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
     }
 
     buildFeatures { buildConfig true }
@@ -34,6 +41,15 @@ android {
             buildConfigField 'String', 'START', '"apps.html"'
             buildConfigField 'String', 'HOME', '"apps.html"'
         }
+        APPS.each { a ->
+            create(a.flavor) {
+                dimension 'app'
+                applicationId a.pkg
+                resValue 'string', 'app_name', a.name
+                buildConfigField 'String', 'START', "\"characters/${a.id}/app-${a.k}/index.html\""
+                buildConfigField 'String', 'HOME', '""'
+            }
+        }
     }
 
     compileOptions {
@@ -42,17 +58,39 @@ android {
     }
 }
 
-/* 把网站里的文件拷进 APK（只改网站这边的文件，打包时自动同步）
-   视频和大图不打包，只要应用用到的：data.js、app/、characters/、trip/、表情 PNG、两张小镇插画 */
-def site = rootProject.file('..')
-def www = layout.buildDirectory.dir('generated/www')
-tasks.register('copyWeb', Sync) {
-    into www.map { it.dir('www') }
+/* 把网站里的文件拷进 APK（只改网站这边的文件，打包时自动同步）。视频不打包 */
+def gen = layout.buildDirectory.dir('generated')
+// 小镇应用 / 小游戏：全部应用
+tasks.register('copyWebAll', Sync) {
+    into gen.map { it.dir('www-all/www') }
     from(site) {
         include 'apps.html', 'data.js', 'app/**', 'characters/**', 'trip/**',
                 'assets/*/face/*.png', 'assets/*/outfit/*.png', 'assets/*/hero.png', 'assets/naitu/ig-qr.png', 'assets/town/forest.jpg', 'assets/town/night.jpg'
         exclude '**/*.apk', 'trip/icon-full.png', 'app/icons/town-full.png'
     }
 }
-android.sourceSets.main.assets.srcDir(www)
-tasks.named('preBuild') { dependsOn 'copyWeb' }
+android.sourceSets.trip.assets.srcDir(gen.map { it.dir('www-all') })
+android.sourceSets.town.assets.srcDir(gen.map { it.dir('www-all') })
+tasks.named('preBuild') { dependsOn 'copyWebAll' }
+
+// 单个应用：只放这个角色自己的文件 + 共用脚本；图标用角色房间的图标
+APPS.each { a ->
+    def t = "copyWeb_${a.flavor}"
+    tasks.register(t, Sync) {
+        into gen.map { it.dir("www-${a.flavor}/www") }
+        from(site) {
+            include 'data.js', 'app/*.js', 'app/*.css', "characters/${a.id}/app-${a.k}/**",
+                    "assets/${a.id}/hero.png", "assets/${a.id}/outfit/*.png", 'assets/*/face/*.png'
+            if (a.mode == 'feed') include "assets/${a.id}/comic-*", "assets/${a.id}/short-*-poster.jpg"   // 小石屋日记要显示已发布的漫画和短视频封面
+            if (a.mode == 'dress') include 'assets/town/forest.jpg', 'assets/town/night.jpg'               // 换装的背景
+        }
+    }
+    def ic = "icon_${a.flavor}"
+    tasks.register(ic, Copy) {
+        into gen.map { it.dir("res-${a.flavor}") }
+        ['mipmap-xxxhdpi', 'mipmap-xhdpi'].each { d -> into(d) { from(new File(site, "characters/${a.id}/icon-192.png")) { rename { 'ic_launcher.png' } } } }
+    }
+    android.sourceSets.getByName(a.flavor).assets.srcDir(gen.map { it.dir("www-${a.flavor}") })
+    android.sourceSets.getByName(a.flavor).res.srcDir(gen.map { it.dir("res-${a.flavor}") })
+    tasks.named('preBuild') { dependsOn t, ic }
+}

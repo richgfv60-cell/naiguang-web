@@ -412,7 +412,7 @@ const APPS = {
    ========================================================================== */
 const APP_LEADER = 'naitu';   // 组长 = 奶兔的设计者
 /* 这些角色的应用是组员自己的想法：房间里所有应用都署组员本人（奶兔是组长自己的） */
-const APP_OWN = ['naiqi', 'naihaibao', 'naixiong'];
+const APP_OWN = [];   // 实操 1 · 实操 2 都只写组长；组员出创意的应用用 idea: 标注
 APP_OWN.forEach(id => ['appA', 'appB', 'appC', 'appD'].forEach(k => { if (APPS[id][k] && !APPS[id][k].by && !APPS[id][k].idea) APPS[id][k].by = id; }));
 /* idea: 组员出的创意、由组长和 Claude 做出来 → 「创意：组员 · 制作：组长」 */
 function appCredit(app) {
