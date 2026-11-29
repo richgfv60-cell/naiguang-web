@@ -1159,7 +1159,6 @@ function renderCharacter() {
             <div class="panel__label">${L({ zh: '角色设计', ko: '캐릭터 디자인' })}</div>
             <div class="panel__title">${c.member.zh} · ${c.member.ko}</div>
             <p class="panel__text">${c.member.sid}</p>
-            ${c.douyin ? `<a class="panel__ig panel__dy" href="${c.douyin}" target="_blank" rel="noopener"><i class="dy__logo" aria-hidden="true">♪</i>${L({ zh: '抖音', ko: '더우인' })}</a>` : ''}
           </div>
           <div class="panel" data-reveal style="--d:.08s">
             <div class="panel__label">${L({ zh: '日常工作', ko: '일과' })} · ${taskNo}</div>
@@ -1178,6 +1177,19 @@ function renderCharacter() {
           </div>
           ${c.igQr ? `<a class="insta__qr" href="https://www.instagram.com/${c.ig}/" target="_blank" rel="noopener" aria-label="Instagram @${c.ig}">
             <img src="${img(c, c.igQr)}" alt="Instagram QR @${c.ig}" loading="lazy"><span>${L({ zh: '手机扫码关注', ko: '휴대폰으로 스캔' })}</span></a>` : ''}
+        </div>` : ''}
+        ${c.douyin ? `
+        <!-- 角色设计者的抖音 -->
+        <div class="insta insta--dy block-gap" data-reveal="scale">
+          <div class="insta__info">
+            <span class="insta__badge"><i class="dy__logo" aria-hidden="true">♪</i>${L({ zh: '抖音', ko: '더우인' })} · ${c.member.zh} ${c.member.ko}</span>
+            <a class="insta__handle" href="${c.douyin}" target="_blank" rel="noopener">${L({ zh: `${c.name.zh}的抖音`, ko: `${c.name.ko}의 더우인` })}</a>
+            <p class="insta__text">${L({ zh: `${c.name.zh}的短视频和日常，都在这里更新。`, ko: `${c.name.ko}의 숏폼과 일상을 여기서 올려요.` })}</p>
+            <div class="insta__faces" aria-hidden="true">${['happy', 'love', 'proud', 'surprised', 'sleep', 'sad'].map(f => `<img src="${img(c, `face/${f}.png`)}" alt="" loading="lazy" style="--t:${c.tint}">`).join('')}</div>
+            <a class="insta__btn" href="${c.douyin}" target="_blank" rel="noopener">${L({ zh: '在抖音关注', ko: '더우인에서 팔로우' })} <span aria-hidden="true">↗</span></a>
+          </div>
+          ${c.dyQr ? `<a class="insta__qr" href="${c.douyin}" target="_blank" rel="noopener" aria-label="抖音 QR">
+            <img src="${img(c, c.dyQr)}" alt="抖音 QR" loading="lazy"><span>${L({ zh: '抖音扫码关注', ko: '더우인으로 스캔' })}</span></a>` : ''}
         </div>` : ''}
         <a class="next-link" href="character.html?id=${next.id}" data-reveal>
           <div><div class="next-link__label">${L(UI.next)}</div><div class="next-link__name">${L(next.name)} ›</div></div>

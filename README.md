@@ -78,3 +78,8 @@
 - 两个合集 APK：`trip/cream-trip.apk`（只有小游戏）、`download/cream-town.apk`（小镇应用：8 个房间 + 小游戏，打开后是 `apps.html`）
 - 重新打 APK（需要 Android SDK）：`cd android && gradle assembleTripDebug assembleTownDebug`，产物在 `android/app/build/outputs/apk/`，再分别复制到上面两个位置。打包时会自动把网页文件和表情 PNG 拷进 APK
 - `apps.html`：小镇应用合集页，可以「添加到主屏幕」；首页「小镇应用」下面的「放到手机主屏幕」卡片在 `app/install.js`
+
+## 社交账号二维码
+
+- 每位组员的 Instagram / 抖音写在 `data.js`（`ig`、`douyin`），角色页底部会显示带二维码的卡片
+- 二维码由 `python3 tools/make_qr.py` 生成（需要 `pip install qrcode zxing-cpp pillow numpy`），生成后会自动扫一遍确认网址正确；奶兔用的是原版二维码，不会被覆盖

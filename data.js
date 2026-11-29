@@ -311,7 +311,7 @@ const CHARACTERS = [
     name: { zh: '奶猫', ko: '우유 고양이' },
     role: { zh: '细节侦查员', ko: '세부 정찰병' },
     member: { zh: '岳耀森', ko: '악요삼', sid: '202323143' },
-    douyin: 'https://v.douyin.com/V6sT03OYo4c/',   /* 角色设计者的抖音 */
+    douyin: 'https://v.douyin.com/V6sT03OYo4c/', dyQr: 'dy-qr.png',   /* 角色设计者的抖音 + 二维码 */
     tint: '#FBE3CB', deep: '#A0613F',
     palette: ['#FDF9E9', '#FAD7B6', '#EABFAA', '#BB9D8F', '#5B302D'],
     word: { zh: '傲娇', ko: '츤데레' },
@@ -382,7 +382,7 @@ const CHARACTERS = [
     name: { zh: '奶企', ko: '우유 펭귄' },
     role: { zh: '秩序规划师', ko: '질서 계획자' },
     member: { zh: '陈舒新', ko: '첸슈신', sid: '202323119' },
-    ig: 'penguin.1141953',   /* 角色设计者的 Instagram */
+    ig: 'penguin.1141953', igQr: 'ig-qr.png',   /* 角色设计者的 Instagram + 二维码（tools/make_qr.py 生成） */
     tint: '#DEE4EA', deep: '#4C5F73',
     palette: ['#FDFEEE', '#CAD0D4', '#B3B0B6', '#F0C296', '#5F312F'],
     word: { zh: '严谨', ko: '엄격' },
@@ -453,7 +453,7 @@ const CHARACTERS = [
     name: { zh: '奶海豹', ko: '우유 바다표범' },
     role: { zh: '氛围调节员', ko: '분위기 조절자' },
     member: { zh: '张玉洋', ko: '장위양', sid: '202323120' },
-    ig: 'xiaochaoyang08',   /* 角色设计者的 Instagram（选填） */
+    ig: 'xiaochaoyang08', igQr: 'ig-qr.png',   /* 角色设计者的 Instagram + 二维码（tools/make_qr.py 生成） */
     tint: '#D9E4E8', deep: '#4D6876',
     palette: ['#FDFAE8', '#BECCD0', '#9BA3A9', '#F4CFAB', '#5E3332'],
     word: { zh: '松弛', ko: '느긋함' },
@@ -525,7 +525,7 @@ const CHARACTERS = [
     name: { zh: '奶狐', ko: '우유 여우' },
     role: { zh: '创意策划员', ko: '크리에이티브 기획자' },
     member: { zh: '王泓森', ko: '왕홍선', sid: '202323121' },
-    ig: 'hsww6668',   /* 角色设计者的 Instagram */
+    ig: 'hsww6668', igQr: 'ig-qr.png',   /* 角色设计者的 Instagram + 二维码（tools/make_qr.py 生成） */
     tint: '#FDDCC0', deep: '#B4552E',
     palette: ['#FDFCF0', '#FBDAAD', '#FCBF92', '#EDA484', '#6D322D'],
     word: { zh: '灵动', ko: '재기발랄' },
@@ -596,7 +596,7 @@ const CHARACTERS = [
     name: { zh: '奶仓', ko: '우유 햄스터' },
     role: { zh: '小镇保管员', ko: '마을 관리인' },
     member: { zh: '马祖豪', ko: '마쭈하오', sid: '202323160' },
-    ig: 'herryzzzzz1',   /* 角色设计者的 Instagram */
+    ig: 'herryzzzzz1', igQr: 'ig-qr.png',   /* 角色设计者的 Instagram + 二维码（tools/make_qr.py 生成） */
     tint: '#FBE6CC', deep: '#985A3C',
     palette: ['#FDEAC7', '#F7D1B3', '#E19A6C', '#A2624A', '#6A2E29'],
     word: { zh: '谨慎', ko: '신중' },
@@ -666,7 +666,7 @@ const CHARACTERS = [
     name: { zh: '奶熊', ko: '우유 곰' },
     role: { zh: '可靠守护者', ko: '믿음직한 수호자' },
     member: { zh: '董昊鑫', ko: '둥하오신', sid: '202323162' },
-    ig: 'naixiong2026',   /* 角色设计者的 Instagram */
+    ig: 'naixiong2026', igQr: 'ig-qr.png',   /* 角色设计者的 Instagram + 二维码（tools/make_qr.py 生成） */
     tint: '#F4E2CC', deep: '#87543F',
     palette: ['#FCF4DE', '#F9E2C4', '#EAC2AC', '#CF9279', '#6B3630'],
     word: { zh: '厚重', ko: '듬직함' },
@@ -737,7 +737,7 @@ const CHARACTERS = [
     name: { zh: '奶小熊猫', ko: '우유 레서판다' },
     role: { zh: '故事记录员', ko: '이야기 기록자' },
     member: { zh: '陶朝伟', ko: '도조위', sid: '202323169' },
-    ig: 'naixiaoxionmao.666',   /* 角色设计者的 Instagram */
+    ig: 'naixiaoxionmao.666', igQr: 'ig-qr.png',   /* 角色设计者的 Instagram + 二维码（tools/make_qr.py 生成） */
     tint: '#F4D8C8', deep: '#9B4A37',
     palette: ['#FCF6E6', '#ECB598', '#DB967E', '#B56959', '#682721'],
     word: { zh: '探索', ko: '탐구' },
