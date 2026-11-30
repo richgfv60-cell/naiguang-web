@@ -16,6 +16,14 @@
   "pkg": "town.cream.naitu.b"
  },
  {
+  "flavor": "naituc",
+  "id": "naitu",
+  "k": "c",
+  "mode": "slope",
+  "name": "奶油雪坡",
+  "pkg": "town.cream.naitu.c"
+ },
+ {
   "flavor": "naimaoa",
   "id": "naimao",
   "k": "a",

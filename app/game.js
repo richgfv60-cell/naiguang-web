@@ -8,7 +8,7 @@
   const { c, cfg, L, t, esc, load, save, dayKey, face, react, say, toast, sfx, pick } = NG;
   const G = NG.appCfg.game || cfg.game;
   const mode = NG.appCfg.mode;
-  const main = NG.shell({ mute: ['catch', 'whack', 'match', 'reaction', 'hop', 'ice', 'snake', 'cups'].includes(mode), small: true });
+  const main = NG.shell({ mute: ['catch', 'whack', 'match', 'reaction', 'hop', 'ice', 'snake', 'cups', 'slope'].includes(mode), small: true });
   const data = load();
   const T = (zh, ko) => [zh, ko];
   const style = document.createElement('style');
@@ -941,5 +941,211 @@
     NG._cups = () => ({ ballCup, busy, order: [...order] });
   }
 
-  ({ ball, fortune, quiz, match, reaction, whack, hop, ice, snake, cups, catch: catchGame })[mode]();
+  /* ===================================================== slope 奶油雪坡（原创无尽滑行）
+     奶兔坐着爱心抱枕雪橇往下滑：点一下跳，空中按住后空翻，落地要和坡面平行。
+     画面全部用代码画：天色从黄昏 → 深夜 → 黎明循环，远山 / 小松树分层视差，配色取自奶兔色卡。 */
+  function slope() {
+    const PAL = c.palette || ['#FEFDEB', '#F8D4CB', '#F3C4BE', '#C4A29D', '#7E4044'];
+    const SKY = [   // [时刻, 天顶, 地平线, 太阳/月亮]
+      [0, '#F7B9B4', '#FFE6CF', '#FFF4DC'],      // 黄昏
+      [.33, '#2A2547', '#7B5C86', '#FFF1D6'],    // 深夜
+      [.66, '#B9C7EA', '#FBD9D1', '#FFF7E6'],    // 黎明
+      [1, '#F7B9B4', '#FFE6CF', '#FFF4DC']
+    ];
+    const CYCLE = 95;   // 一整轮天色（秒）
+    let cv, ctx, W, H, dpr, raf = 0, last = 0, state = 'ready';
+    let P, camX, camY, rocks, hearts, flakes, stars, trail, terr, t, dist, nHeart, flips, combo, holding, lastPhase;
+    const img = {}; ['happy', 'love', 'surprised', 'sad', 'proud'].forEach(f => { const i = new Image(); i.src = face(f); img[f] = i; });
+    const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    const mix = (a, b2, k) => { const A = hex(a), B2 = hex(b2); return `rgb(${A.map((v, i) => Math.round(v + (B2[i] - v) * k)).join(',')})`; };
+    const rnd = (a, b2) => a + Math.random() * (b2 - a);
+    function skyAt(p) { for (let i = 0; i < SKY.length - 1; i++) { const [t0, ...a] = SKY[i], [t1, ...b2] = SKY[i + 1]; if (p <= t1) { const k = (p - t0) / (t1 - t0), e = k * k * (3 - 2 * k); return a.map((col, j) => mix(col, b2[j], e)); } } return SKY[0].slice(1); }
+    const nightness = p => Math.max(0, 1 - Math.abs(p - .33) / .2);
+    function draw() {
+      main.innerHTML = `
+        <div class="hud"><span>🏔 <b id="dist">0</b> m</span><span>🤍 <b id="hrt">0</b></span><span>${L(T('最佳', '최고'))} ${data.best || 0} m</span></div>
+        <div class="playfield" id="pf" style="aspect-ratio:4/5;max-height:62vh;background:#FFE6CF">
+          <canvas id="cv" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>
+          <div class="overlay" id="ov" style="background:linear-gradient(180deg,rgba(255,240,232,.25),rgba(255,240,232,.7));-webkit-backdrop-filter:none;backdrop-filter:none">
+            <h2 style="font-size:36px;letter-spacing:.08em;color:#7E4044">${L(NG.appCfg.name)}</h2><p style="color:#7E4044;font-weight:600">${L(G.ready)}</p>
+            <button class="btn btn--main btn--xl" id="go">${L(T('出发', '출발'))}</button></div>
+        </div>
+        <p class="muted center">${L(T('点击跳跃 · 空中按住后空翻 · 空格键也可以', '탭 = 점프 · 공중에서 꾹 = 백플립 · 스페이스바도 OK'))}</p>`;
+      cv = main.querySelector('#cv'); ctx = cv.getContext('2d'); size();
+    }
+    function size() { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; }
+    /* 地形：几层正弦叠加 + 整体往下的坡度 + 偶尔的小跳台 */
+    function makeTerrain() {
+      const waves = [[220, 26, rnd(0, 6)], [97, 9, rnd(0, 6)], [530, 60, rnd(0, 6)]];
+      const kick = [];
+      return {
+        kick,
+        y(x) { let y = x * .34; for (const [l, a, ph] of waves) y += Math.sin(x / l + ph) * a; for (const k of kick) { const d = (x - k.x) / k.w; if (d > -1 && d < 0) y -= k.h * (1 + d) * (1 + d) * (1 - (1 + d)) * 4; } return y; },
+        slope(x) { return Math.atan2(this.y(x + 2) - this.y(x - 2), 4); }
+      };
+    }
+    function reset() {
+      terr = makeTerrain(); t = 0; dist = 0; nHeart = 0; flips = 0; combo = 0; holding = false; lastPhase = 0;
+      P = { x: 120, y: 0, vy: 0, ang: 0, spin: 0, air: false, speed: 230, face: 'happy', crashT: 0 };
+      P.y = terr.y(P.x); camX = P.x - W * .3; camY = P.y - H * .62;
+      rocks = []; hearts = []; trail = [];
+      for (let x = 700; x < 3000; x += rnd(420, 760)) spawnAt(x);
+      flakes = Array.from({ length: 60 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(.8, 2.4), v: rnd(10, 30), s: rnd(0, 6) }));
+      stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random() * .55, r: rnd(.4, 1.4), tw: rnd(0, 6) }));
+      main.querySelector('#dist').textContent = 0; main.querySelector('#hrt').textContent = 0;
+    }
+    function spawnAt(x) {
+      const r = Math.random();
+      if (r < .45) rocks.push({ x, s: rnd(14, 24) });
+      else if (r < .65) terr.kick.push({ x: x + 60, w: 90, h: rnd(22, 34) });
+      if (Math.random() < .8) { const n = 4 + (Math.random() * 3 | 0), base = x + rnd(-200, 120); for (let i = 0; i < n; i++) hearts.push({ x: base + i * 34, dy: 40 + Math.sin(i / (n - 1) * Math.PI) * 44, got: false }); }
+    }
+    /* —— 画 —— */
+    function ridge(par, base, amp, len, col, seed) {   // 远处山脉 / 小山丘
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
+      for (let sx = 0; sx <= W + 8; sx += 8) { const wx = sx + camX * par; ctx.lineTo(sx, base + Math.sin(wx / len + seed) * amp + Math.sin(wx / (len * .37) + seed * 2) * amp * .35); }
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      return sx => { const wx = sx + camX * par; return base + Math.sin(wx / len + seed) * amp + Math.sin(wx / (len * .37) + seed * 2) * amp * .35; };
+    }
+    function peaks(par, base, hgt, gap, col, snow, seed) {   // 一排尖山：每座山的高度按序号固定，横向视差移动
+      const off = camX * par, i0 = Math.floor((off - gap) / gap), pts = [];
+      for (let i = i0; i <= i0 + Math.ceil(W / gap) + 2; i++) {
+        const h = hgt * (.55 + ((Math.sin(i * 12.9898 + seed) * 43758.5453) % 1 + 1) % 1 * .45);
+        pts.push([i * gap - off, base - h], [i * gap + gap / 2 - off, base - h * .35]);
+      }
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(pts[0][0], H);
+      pts.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(pts[pts.length - 1][0], H); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = snow;   // 雪顶：每座山尖往下一小段
+      for (let k = 0; k < pts.length - 1; k += 2) { const [x, y] = pts[k], dy = (base - y) * .22; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + gap * .5 * .22, y + dy); ctx.lineTo(x + gap * .08, y + dy * .8); ctx.lineTo(x, y + dy * 1.05); ctx.lineTo(x - gap * .08, y + dy * .8); ctx.lineTo(x - gap * .5 * .22, y + dy); ctx.closePath(); ctx.fill(); }
+    }
+    function fog(y, col, a) { const g2 = ctx.createLinearGradient(0, y - 50, 0, y + 30); g2.addColorStop(0, 'rgba(255,255,255,0)'); g2.addColorStop(1, col); ctx.globalAlpha = a; ctx.fillStyle = g2; ctx.fillRect(0, y - 50, W, H - y + 50); ctx.globalAlpha = 1; }
+    function pine(x, y, h, col) {   // 圆圆的小松树
+      ctx.fillStyle = col;
+      for (let i = 0; i < 3; i++) { const w = h * (.55 - i * .12), yy = y - h * (.18 + i * .26); ctx.beginPath(); ctx.moveTo(x - w / 2, yy + h * .22); ctx.quadraticCurveTo(x, yy - h * .28, x + w / 2, yy + h * .22); ctx.closePath(); ctx.fill(); }
+      ctx.fillRect(x - h * .03, y - h * .2, h * .06, h * .2);
+    }
+    function heartPath(x, y, s) { ctx.beginPath(); ctx.moveTo(x, y + s * .35); ctx.bezierCurveTo(x - s, y - s * .35, x - s * .45, y - s * 1.05, x, y - s * .5); ctx.bezierCurveTo(x + s * .45, y - s * 1.05, x + s, y - s * .35, x, y + s * .35); ctx.closePath(); }
+    function render() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const ph = (t / CYCLE) % 1, [top, hor, orb] = skyAt(ph), nt = nightness(ph);
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, top); g.addColorStop(.62, hor); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (nt > 0) { stars.forEach(s => { ctx.globalAlpha = nt * (.55 + .45 * Math.sin(t * 2 + s.tw)); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1; }
+      // 太阳 / 月亮：沿弧线移动，带一圈光晕
+      const ox = W * (.18 + .64 * ((ph * 3) % 1)), oy = H * (.34 - Math.sin(((ph * 3) % 1) * Math.PI) * .16);
+      const glow = ctx.createRadialGradient(ox, oy, 4, ox, oy, 90); glow.addColorStop(0, orb); glow.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glow; ctx.globalAlpha = .55; ctx.beginPath(); ctx.arc(ox, oy, 90, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = orb; ctx.beginPath(); ctx.arc(ox, oy, 20, 0, 7); ctx.fill();
+      if (nt > .5) { ctx.fillStyle = top; ctx.beginPath(); ctx.arc(ox + 8, oy - 5, 17, 0, 7); ctx.fill(); }
+      // 远景：带雪顶的尖山；中景：圆山丘 + 小松树；每层之间一层薄雾（越远越接近天色）
+      const far = mix(PAL[3], top, .5 + nt * .1), mid = mix(PAL[2], top, .3 + nt * .35), near = mix(PAL[1], '#3A3250', nt * .55);
+      peaks(.04, H * .52, H * .3, 140, far, mix('#FFFFFF', top, .25 + nt * .4), 11);
+      fog(H * .44, hor, .35);
+      peaks(.09, H * .6, H * .2, 95, mix(PAL[3], top, .3 + nt * .3), mix('#FFFFFF', top, .15 + nt * .45), 29);
+      fog(H * .54, hor, .3);
+      const hill = ridge(.16, H * .66, 26, 120, mid, 4.1);
+      for (let sx = -((camX * .16) % 34); sx < W + 34; sx += 34) { const wx = Math.round((sx + camX * .16) / 34); if (((wx * 7919) >>> 0) % 7 < 3) pine(sx, hill(sx) + 8, 26 + ((wx * 31) >>> 0) % 14, mix(PAL[4], top, .35 + nt * .25)); }
+      fog(H * .66, hor, .22);
+      ridge(.28, H * .76, 20, 90, near, 2.2);
+      // 前景雪坡
+      const snowTop = mix('#FFFDF7', '#C9C4E0', nt * .7), snowBot = mix(PAL[1], '#5A4E78', nt * .7);
+      const sg = ctx.createLinearGradient(0, H * .35, 0, H); sg.addColorStop(0, snowTop); sg.addColorStop(1, snowBot);
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(0, H);
+      for (let sx = 0; sx <= W + 6; sx += 6) ctx.lineTo(sx, terr.y(sx + camX) - camY);
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let sx = 0; sx <= W + 6; sx += 6) { const yy = terr.y(sx + camX) - camY; sx ? ctx.lineTo(sx, yy) : ctx.moveTo(sx, yy); } ctx.stroke();
+      // 雪橇划痕
+      ctx.strokeStyle = mix(PAL[2], '#FFFFFF', .2); ctx.globalAlpha = .55; ctx.lineWidth = 2; ctx.beginPath();
+      trail.forEach((p2, i) => { const sx = p2.x - camX, yy = p2.y - camY + 2; i ? ctx.lineTo(sx, yy) : ctx.moveTo(sx, yy); }); ctx.stroke(); ctx.globalAlpha = 1;
+      // 石头
+      rocks.forEach(r => { const sx = r.x - camX; if (sx < -40 || sx > W + 40) return; const yy = terr.y(r.x) - camY;
+        ctx.fillStyle = mix('#9C8E98', '#4A4060', nt * .6); ctx.beginPath(); ctx.ellipse(sx, yy - r.s * .35, r.s, r.s * .7, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(sx - r.s * .3, yy - r.s * .7, r.s * .35, r.s * .16, -.3, 0, 7); ctx.fill(); });
+      // 小爱心
+      hearts.forEach(h => { if (h.got) return; const sx = h.x - camX; if (sx < -20 || sx > W + 20) return; const yy = terr.y(h.x) - h.dy - camY + Math.sin(t * 4 + h.x) * 3;
+        ctx.save(); ctx.shadowColor = '#FF9FB0'; ctx.shadowBlur = 10; ctx.fillStyle = '#FF8FA3'; heartPath(sx, yy, 9); ctx.fill(); ctx.restore(); });
+      // 奶兔 + 爱心抱枕雪橇
+      const px = P.x - camX, py = P.y - camY;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(P.ang);
+      ctx.save(); ctx.translate(0, -6); ctx.rotate(Math.PI / 2 * 0); ctx.fillStyle = '#F3A9B4'; ctx.strokeStyle = '#7E4044'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 0, 26, 8, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFD2DA'; heartPath(-14, 2, 7); ctx.fill(); ctx.restore();
+      const im = img[P.face]; if (im.complete && im.naturalWidth) { const h = 56, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, -w / 2, -h - 8, w, h); }
+      ctx.restore();
+      // 飘雪
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; flakes.forEach(f => { ctx.globalAlpha = .5 + nt * .4; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+    }
+    /* —— 逻辑 —— */
+    const norm = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+    function step(dt) {
+      t += dt;
+      const sl = terr.slope(P.x);
+      if (!P.air) {
+        P.speed = Math.min(560, Math.max(200, P.speed + (Math.sin(sl) * 260 - 18) * dt));
+        P.x += P.speed * Math.cos(sl) * dt; P.y = terr.y(P.x); P.ang += (sl - P.ang) * Math.min(1, dt * 18);
+        // 冲上跳台会被抛起来
+        const sl2 = terr.slope(P.x + 6); if (sl2 - sl < -.18 && sl2 < -.05) { P.air = true; P.vy = Math.sin(sl2) * P.speed; P.spin = 0; }
+        trail.push({ x: P.x, y: P.y }); if (trail.length > 90) trail.shift();
+        if (rocks.some(r => Math.abs(r.x - P.x) < r.s * .8)) return crash();
+      } else {
+        P.x += P.speed * dt; P.vy += 980 * dt; P.y += P.vy * dt;
+        if (holding) { P.ang -= 6.2 * dt; P.spin += 6.2 * dt; P.face = 'surprised'; } else P.face = 'love';
+        const gy = terr.y(P.x);
+        if (P.y >= gy) {
+          const diff = Math.abs(norm(P.ang - terr.slope(P.x)));
+          if (diff > .62) return crash();
+          const f = Math.floor((P.spin + .6) / (Math.PI * 2));
+          P.air = false; P.y = gy; P.ang = terr.slope(P.x); P.face = 'happy'; sfx('tap');
+          if (f > 0) { flips += f; combo++; P.speed = Math.min(600, P.speed + 60 * f); dist += 15 * f; say(pick(G.flip), 'proud', 'jump'); NG.celebrate(); sfx('done'); }
+        }
+      }
+      // 收集爱心
+      hearts.forEach(h => { if (!h.got && Math.abs(h.x - P.x) < 18 && Math.abs((terr.y(h.x) - h.dy) - (P.y - 30)) < 34) { h.got = true; nHeart++; sfx('good'); main.querySelector('#hrt').textContent = nHeart; if (nHeart % 8 === 0) say(pick(G.heart), 'love', 'bounce'); } });
+      // 往前生成，往后清理
+      const far = Math.max(...rocks.map(r => r.x), ...terr.kick.map(k => k.x), P.x + 1500);
+      if (far < P.x + 2600) spawnAt(far + rnd(420, 760));
+      rocks = rocks.filter(r => r.x > P.x - 400); hearts = hearts.filter(h => h.x > P.x - 400); terr.kick = terr.kick.filter(k => k.x > P.x - 400);
+      dist += P.speed * dt / 40; main.querySelector('#dist').textContent = Math.floor(dist);
+      // 镜头平滑跟随
+      camX += (P.x - W * .3 - camX) * Math.min(1, dt * 6); camY += (P.y - H * .62 - camY) * Math.min(1, dt * 4);
+      flakes.forEach(f => { f.y += f.v * dt; f.x -= (P.speed * .12 + Math.sin(t + f.s) * 10) * dt; if (f.y > H) { f.y = -4; f.x = Math.random() * W; } if (f.x < -4) f.x = W + 4; });
+      const ph = (t / CYCLE) % 1, phase = ph < .2 ? 0 : ph < .5 ? 1 : ph < .8 ? 2 : 0;
+      if (phase !== lastPhase) { lastPhase = phase; if (phase === 1) say(pick(G.night), 'sleep'); if (phase === 2) say(pick(G.dawn), 'happy', 'wave'); }
+    }
+    function loop(now) {
+      const dt = Math.min(.035, (now - last) / 1000); last = now;
+      if (state === 'play') step(dt);
+      else if (state === 'crash') { P.crashT += dt; P.ang += 7 * dt; P.x += P.speed * .3 * dt; P.speed *= .96; if (P.crashT > 1.1) return end(); t += dt; }
+      render(); raf = requestAnimationFrame(loop);
+    }
+    function crash() { state = 'crash'; P.face = 'sad'; sfx('bad'); say(pick(G.crash), 'sad', 'shake'); }
+    function end() {
+      state = 'over'; cancelAnimationFrame(raf); render();
+      const d = Math.floor(dist), isBest = d > (data.best || 0); if (isBest) data.best = d; data.plays = (data.plays || 0) + 1; data.last = dayKey(); save(data);
+      const ov = main.querySelector('#ov'); ov.hidden = false; ov.style.background = 'rgba(255,240,232,.82)';
+      ov.innerHTML = `<h2 style="color:#7E4044">${d} m</h2><p style="color:#7E4044">🤍 ${nHeart} · ${L(T(`后空翻 ${flips} 次`, `백플립 ${flips}번`))}</p><p>${L(endLine(d, 900, 350))}</p>${isBest ? `<p>🏆 ${L(T('新纪录', '신기록'))}</p>` : `<p class="muted">${L(T('最佳', '최고'))} ${data.best} m</p>`}
+        <button class="btn btn--main btn--xl" id="go">${L(T('再滑一次', '한 번 더'))}</button>`;
+      say(endLine(d, 900, 350), endFace(d, 900, 350), 'bounce'); sfx('end');
+    }
+    function start() { main.querySelector('#ov').hidden = true; size(); reset(); state = 'play'; say(T('出发啦，抱紧抱枕！', '출발, 쿠션 꼭 잡아!'), 'happy', 'bounce'); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop); }
+    function press() { if (state !== 'play') return; holding = true; if (!P.air) { P.air = true; P.vy = -420 - P.speed * .25 + Math.sin(terr.slope(P.x)) * P.speed * .3; P.spin = 0; sfx('tap'); } }
+    function release() { holding = false; }
+    function pause() { if (state !== 'play') return; state = 'paused'; const ov = main.querySelector('#ov'); ov.hidden = false; ov.innerHTML = `<h2 style="color:#7E4044">${L(T('暂停', '일시정지'))}</h2><button class="btn btn--main btn--xl" id="resume">${L(T('继续', '계속'))}</button>`; }
+    main.addEventListener('click', e => {
+      if (e.target.closest('#go')) return start();
+      if (e.target.closest('#resume')) { main.querySelector('#ov').hidden = true; state = 'play'; last = performance.now(); }
+    });
+    main.addEventListener('pointerdown', e => { if (e.target.closest('#cv')) { e.preventDefault(); press(); } });
+    addEventListener('pointerup', release); addEventListener('pointercancel', release);
+    addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); press(); } });
+    addEventListener('keyup', e => { if (e.code === 'Space') release(); });
+    addEventListener('resize', () => { if (cv) size(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+    draw(); reset(); t = 6; render(); raf = requestAnimationFrame(function idle(now) { if (state !== 'ready') return; t += .016; camX += 1.2; render(); requestAnimationFrame(idle); });
+    say(G.ready, 'happy', 'wave');
+    NG._slopeT = v => { t = v; };   // 测试用：直接跳到某个时刻
+    NG._slope = () => ({ state, air: P.air, x: P.x, dist: Math.floor(dist), ang: P.ang, rocks: rocks.map(r => r.x).filter(x => x > P.x).slice(0, 2), slope: terr.slope(P.x) });
+  }
+
+  ({ ball, fortune, quiz, match, reaction, whack, hop, ice, snake, cups, slope, catch: catchGame })[mode]();
 })();
