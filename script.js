@@ -977,26 +977,36 @@ function initLocalNav(c, prev, next) {
     if (v) { track.scrollLeft += v; hover(itemAt(Math.min(Math.max(x, r.left + 2), r.right - 2))); }
     edgeT = requestAnimationFrame(edge);
   }
-  track.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    scrub = { x: e.clientX, x0: e.clientX, k: -1, moved: false, id: e.pointerId };
-    hold = setTimeout(() => { if (scrub && !scrub.moved) start(); }, 260);   // 按住不动 0.26 秒也进入拖动
-  });
-  function start() { if (!scrub || bar.classList.contains('is-scrub')) return; bar.classList.add('is-scrub'); try { track.setPointerCapture(scrub.id); } catch (e) {} hover(itemAt(scrub.x)); edgeT = requestAnimationFrame(edge); }
-  track.addEventListener('pointermove', e => {
-    if (!scrub) return; scrub.x = e.clientX; scrub.id = e.pointerId;
-    if (!scrub.moved && Math.abs(e.clientX - scrub.x0) > 6) { scrub.moved = true; start(); }
-    if (bar.classList.contains('is-scrub')) { e.preventDefault(); hover(itemAt(e.clientX)); }
-  });
+  // 共用：开始 / 移动 / 结束（鼠标和手指都走这里）
+  function begin(x, id) {
+    scrub = { x, x0: x, k: -1, moved: false, id };
+    clearTimeout(hold); hold = setTimeout(() => { if (scrub && !scrub.moved) start(); }, 260);   // 按住不动 0.26 秒也进入拖动
+  }
+  function start() { if (!scrub || bar.classList.contains('is-scrub')) return; bar.classList.add('is-scrub'); if (scrub.id != null) try { track.setPointerCapture(scrub.id); } catch (e) {} hover(itemAt(scrub.x)); cancelAnimationFrame(edgeT); edgeT = requestAnimationFrame(edge); }
+  function moveTo(x) {
+    if (!scrub) return false; scrub.x = x;
+    if (!scrub.moved && Math.abs(x - scrub.x0) > 6) { scrub.moved = true; start(); }
+    if (bar.classList.contains('is-scrub')) { hover(itemAt(x)); return true; }
+    return false;
+  }
   function end(go) {
     clearTimeout(hold); cancelAnimationFrame(edgeT);
-    if (!scrub) return; const k = scrub.k, was = bar.classList.contains('is-scrub'); scrub = null;
+    if (!scrub) return false; const k = scrub.k, was = bar.classList.contains('is-scrub'); scrub = null;
     bar.classList.remove('is-scrub'); items.forEach(b => b.classList.remove('is-hover'));
-    if (was) { scrubbed = true; setTimeout(() => { scrubbed = false; }, 50); if (go && k >= 0) { active = -1; setActive(k); jump(k); } else { const a = active; active = -1; setActive(a); } }
+    if (was) { scrubbed = true; setTimeout(() => { scrubbed = false; }, 400); if (go && k >= 0) { active = -1; setActive(k); jump(k); } else { const a = active; active = -1; setActive(a); } }
+    return was;
   }
-  track.addEventListener('pointerup', () => end(true));
-  track.addEventListener('pointercancel', () => end(false));
-  track.addEventListener('lostpointercapture', () => { if (scrub && bar.classList.contains('is-scrub')) end(true); });
+  // 鼠标 / 触控笔
+  track.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.button !== 0) return; begin(e.clientX, e.pointerId); });
+  track.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; if (moveTo(e.clientX)) e.preventDefault(); });
+  track.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') end(true); });
+  track.addEventListener('pointercancel', e => { if (e.pointerType !== 'touch') end(false); });
+  track.addEventListener('lostpointercapture', e => { if (e.pointerType !== 'touch' && scrub && bar.classList.contains('is-scrub')) end(true); });
+  // 手指：用 touch 事件接管，拖动时不让浏览器自己横向滚动
+  track.addEventListener('touchstart', e => { if (e.touches.length === 1) begin(e.touches[0].clientX, null); }, { passive: true });
+  track.addEventListener('touchmove', e => { if (scrub && e.touches.length === 1 && moveTo(e.touches[0].clientX)) e.preventDefault(); }, { passive: false });
+  track.addEventListener('touchend', e => { if (end(true)) e.preventDefault(); }, { passive: false });   // 拖完不要再触发一次点击
+  track.addEventListener('touchcancel', () => end(false));
   addEventListener('scroll', onScroll, { passive: true });
   let fixes = 0;
   addEventListener('scrollend', () => {

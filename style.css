@@ -1368,7 +1368,7 @@ html[data-theme="dark"] .ig__more, html[data-theme="dark"] .swatch__tip, html[da
 html[data-theme="dark"] .trip-card small { color: #A9D891; }
 
 /* —— 快捷导航条：按住拖动（像 iOS 的索引条） —— */
-.lnav__track { touch-action: pan-y; cursor: grab; }
+.lnav__track { touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .lnav.is-scrub .lnav__track { cursor: grabbing; }
 .lnav.is-scrub { transform: translate(-50%, 0) scale(1.03); box-shadow: 0 16px 44px rgba(0, 0, 0, .18), inset 0 0 0 .5px rgba(0, 0, 0, .08); }
 .lnav.is-scrub .lnav__pill { transition: transform .18s var(--ease), width .18s var(--ease), opacity .2s; box-shadow: 0 6px 18px color-mix(in srgb, var(--c-deep) 45%, transparent); }
