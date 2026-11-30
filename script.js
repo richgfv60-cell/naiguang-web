@@ -947,14 +947,65 @@ function initLocalNav(c, prev, next) {
     const y = scrollY, vh = innerHeight, hero = $('#chHero');
     bar.classList.toggle('is-shown', y > (hero ? hero.offsetHeight - vh * .6 : vh * .6));
     let i = -1; secs.forEach((sct, k) => { if (sct.getBoundingClientRect().top < vh * .45) i = k; });
+    if (y + vh >= document.documentElement.scrollHeight - 4) i = secs.length - 1;   // 到底了：最后一节
+    if (lockTo != null && Date.now() < lockUntil) i = lockTo;                          // 刚跳过去：保持选中的那一节
     setActive(i);
   }
-  const jump = i => { const sct = secs[Math.max(0, Math.min(secs.length - 1, i))]; window.scrollTo({ top: sct.getBoundingClientRect().top + scrollY - navH() - 8, behavior: 'smooth' }); };
+  let lockTo = null, lockUntil = 0;
+  const jump = i => { i = Math.max(0, Math.min(secs.length - 1, i)); lockTo = i; lockUntil = Date.now() + 3000; const sct = secs[i]; window.scrollTo({ top: sct.getBoundingClientRect().top + scrollY - navH() - 8, behavior: 'smooth' }); };
   bar.addEventListener('click', e => {
+    if (scrubbed) { scrubbed = false; return; }   // 拖动结束时不再当成一次点击
     const it = e.target.closest('.lnav__item'); if (it) return jump(items.indexOf(it));
     if (e.target.closest('.lnav__top')) window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+
+  /* 按住拖动：手指经过哪一节就高亮哪一节（上方浮出名字），松手跳过去；靠近两头会自动滚动 */
+  const tip = document.createElement('div'); tip.className = 'lnav__tip'; bar.appendChild(tip);
+  let scrub = null, scrubbed = false, hold = false, edgeT = 0;
+  const itemAt = x => { let best = 0, bd = Infinity; items.forEach((b, k) => { const r = b.getBoundingClientRect(), d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0; if (d < bd) { bd = d; best = k; } }); return best; };
+  function hover(k) {
+    if (!scrub || scrub.k === k) return; scrub.k = k;
+    items.forEach((b, i) => b.classList.toggle('is-hover', i === k));
+    const b = items[k]; pill.style.opacity = 1; pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft}px)`;
+    const r = b.getBoundingClientRect(), br = bar.getBoundingClientRect();
+    tip.innerHTML = b.innerHTML; tip.style.left = (r.left + r.width / 2 - br.left) + 'px';
+    if (navigator.vibrate) try { navigator.vibrate(4); } catch (e) {}
+  }
+  function edge() {   // 手指停在两头时，分段条自己往那边滚
+    if (!scrub) return; const r = track.getBoundingClientRect(), x = scrub.x;
+    const v = x < r.left + 36 ? -8 : x > r.right - 36 ? 8 : 0;
+    if (v) { track.scrollLeft += v; hover(itemAt(Math.min(Math.max(x, r.left + 2), r.right - 2))); }
+    edgeT = requestAnimationFrame(edge);
+  }
+  track.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    scrub = { x: e.clientX, x0: e.clientX, k: -1, moved: false, id: e.pointerId };
+    hold = setTimeout(() => { if (scrub && !scrub.moved) start(); }, 260);   // 按住不动 0.26 秒也进入拖动
+  });
+  function start() { if (!scrub || bar.classList.contains('is-scrub')) return; bar.classList.add('is-scrub'); try { track.setPointerCapture(scrub.id); } catch (e) {} hover(itemAt(scrub.x)); edgeT = requestAnimationFrame(edge); }
+  track.addEventListener('pointermove', e => {
+    if (!scrub) return; scrub.x = e.clientX; scrub.id = e.pointerId;
+    if (!scrub.moved && Math.abs(e.clientX - scrub.x0) > 6) { scrub.moved = true; start(); }
+    if (bar.classList.contains('is-scrub')) { e.preventDefault(); hover(itemAt(e.clientX)); }
+  });
+  function end(go) {
+    clearTimeout(hold); cancelAnimationFrame(edgeT);
+    if (!scrub) return; const k = scrub.k, was = bar.classList.contains('is-scrub'); scrub = null;
+    bar.classList.remove('is-scrub'); items.forEach(b => b.classList.remove('is-hover'));
+    if (was) { scrubbed = true; setTimeout(() => { scrubbed = false; }, 50); if (go && k >= 0) { active = -1; setActive(k); jump(k); } else { const a = active; active = -1; setActive(a); } }
+  }
+  track.addEventListener('pointerup', () => end(true));
+  track.addEventListener('pointercancel', () => end(false));
+  track.addEventListener('lostpointercapture', () => { if (scrub && bar.classList.contains('is-scrub')) end(true); });
   addEventListener('scroll', onScroll, { passive: true });
+  let fixes = 0;
+  addEventListener('scrollend', () => {
+    if (lockTo == null) return;
+    // 滚动途中图片才加载，页面会变长 → 没到位就再补一下（最多 3 次）
+    const off = secs[lockTo].getBoundingClientRect().top - navH() - 8, atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    if (Math.abs(off) > 24 && !atEnd && fixes < 3) { fixes++; lockUntil = Date.now() + 3000; window.scrollTo({ top: scrollY + off, behavior: 'smooth' }); return; }
+    lockTo = null; lockUntil = 0; fixes = 0;
+  });
   addEventListener('resize', () => { movePill(); onScroll(); });
   document.querySelector('.lang-btn')?.addEventListener('click', () => setTimeout(movePill, 30));
   addEventListener('keydown', e => {

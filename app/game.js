@@ -26,7 +26,7 @@
     .hole__who{position:absolute;left:10%;right:10%;bottom:12%;height:80%;display:flex;align-items:flex-end;justify-content:center;transform:translateY(110%);transition:transform .16s ease-out;font-size:46px}
     .hole__who img{max-height:100%;width:auto}
     .hole.is-up .hole__who{transform:none}
-    .hole__fx{position:absolute;top:4px;left:0;right:0;text-align:center;font-weight:800;color:var(--deep);pointer-events:none}
+    .hole__fx{position:absolute;top:4px;left:0;right:0;text-align:center;font-weight:800;color: var(--deep-fg);pointer-events:none}
     .player{position:absolute;bottom:2%;width:80px;height:80px;left:0;will-change:transform;display:flex;align-items:flex-end;justify-content:center}
     .player img{max-height:100%;width:auto}
     .player.is-frozen img{filter:grayscale(.8) brightness(1.1)}
@@ -37,7 +37,7 @@
     .lives{letter-spacing:2px}
     .rx{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;cursor:pointer}
     .rx img{width:58%;max-width:230px}
-    .rx__msg{font-size:26px;font-weight:800;color:var(--deep)}
+    .rx__msg{font-size:26px;font-weight:800;color: var(--deep-fg)}
     .ticks{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
     .ticks span{min-width:56px;padding:4px 8px;border-radius:10px;background:var(--bg);font-size:13px;text-align:center}
     .fcard{width:220px;height:300px;margin:6px auto;perspective:900px;cursor:pointer}
@@ -47,7 +47,7 @@
     .fcard__back{background:var(--deep);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
     .fcard__back img{width:120px}
     .fcard__front{background:var(--card);transform:rotateY(180deg);box-shadow:0 10px 30px rgba(0,0,0,.1),inset 0 0 0 3px var(--tint)}
-    .fcard__type{font-size:30px;font-weight:800;color:var(--deep)}
+    .fcard__type{font-size:30px;font-weight:800;color: var(--deep-fg)}
     .opt{display:flex;flex-direction:column;gap:10px}
     .opt .btn{justify-content:flex-start;text-align:left;font-weight:600;min-height:56px;padding:10px 18px;line-height:1.35}
     .progress{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
@@ -835,7 +835,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
     const st = document.createElement('style');
     st.textContent = `.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:0 auto;width:100%}
-      .pad button{min-height:52px;border-radius:16px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:20px;color:var(--deep)}
+      .pad button{min-height:52px;border-radius:16px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:20px;color: var(--deep-fg)}
       .pad button:active{transform:scale(.94);background:var(--tint)}`;
     document.head.appendChild(st);
     draw(); reset(); render(); say(G.ready, 'happy', 'wave');
@@ -934,8 +934,8 @@
       .cup.bad .cup__body{background:linear-gradient(90deg,#C99090,#F0CFCF 40%,#E2B2B2 62%,#B88080)}
       .ball{position:absolute;bottom:21%;width:9%;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);opacity:0;transition:opacity .15s;
         background:radial-gradient(circle at 35% 30%,#fff 0 12%,#FF6B5E 22%,#D62F2F 70%,#A31F1F);box-shadow:0 0 14px rgba(255,90,80,.55)}
-      .cup-nums{position:absolute;left:0;right:0;bottom:6%;display:flex;justify-content:space-around;padding:0 8%;font-weight:800;color:var(--deep);opacity:.7}
-      .cup-q{position:absolute;top:8%;left:0;right:0;text-align:center;font-weight:800;font-size:20px;color:var(--deep)}`;
+      .cup-nums{position:absolute;left:0;right:0;bottom:6%;display:flex;justify-content:space-around;padding:0 8%;font-weight:800;color: var(--deep-fg);opacity:.7}
+      .cup-q{position:absolute;top:8%;left:0;right:0;text-align:center;font-weight:800;font-size:20px;color: var(--deep-fg)}`;
     document.head.appendChild(st);
     draw(); order = [0, 1, 2]; layout(); say(G.ready, 'happy', 'wave');
     NG._cups = () => ({ ballCup, busy, order: [...order] });

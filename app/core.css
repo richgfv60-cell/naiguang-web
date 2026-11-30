@@ -51,7 +51,7 @@ html:not([data-lang="ko"]) .l-ko, html[data-lang="ko"] .l-zh { display: none !im
 .bar__back, .bar__btn {
   min-width: 44px; height: 44px; border-radius: 22px;
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: 15px; color: var(--deep);
+  font-size: 15px; color: var(--deep-fg);
 }
 .bar__back { font-size: 26px; line-height: 1; }
 .bar__title { flex: 1; min-width: 0; font-weight: 700; font-size: 17px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -110,12 +110,12 @@ html:not([data-lang="ko"]) .lang span:first-child, html[data-lang="ko"] .lang sp
 .grow { flex: 1; min-width: 0; }
 .muted { color: var(--ink-2); font-size: 13px; }
 .center { text-align: center; }
-.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; color: var(--deep); }
+.big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; color: var(--deep-fg); }
 
 .btn {
   min-height: 48px; padding: 0 20px; border-radius: 24px;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  background:var(--card); border: 1.5px solid var(--deep); color: var(--deep); font-weight: 700;
+  background:var(--card); border: 1.5px solid var(--deep); color: var(--deep-fg); font-weight: 700;
   transition: transform .12s;
 }
 .btn:active { transform: scale(.97); }
@@ -139,7 +139,7 @@ textarea.input { resize: none; min-height: 88px; }
   min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid var(--line); background:var(--card);
   display: inline-flex; align-items: center; gap: 6px; font-size: 15px;
 }
-.chip.is-on { border-color: var(--deep); background: color-mix(in srgb, var(--tint) 70%, #fff); color: var(--deep); font-weight: 700; }
+.chip.is-on { border-color: var(--deep); background: color-mix(in srgb, var(--tint) 70%, #fff); color: var(--deep-fg); font-weight: 700; }
 .chip img { width: 28px; height: 28px; object-fit: contain; }
 
 .list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -165,7 +165,7 @@ textarea.input { resize: none; min-height: 88px; }
   animation: pop .3s ease-out;
 }
 .intro__card .char { margin: 0 auto 8px; width: 140px; height: 140px; }
-.intro__card h2 { margin: 0 0 6px; font-size: 20px; color: var(--deep); }
+.intro__card h2 { margin: 0 0 6px; font-size: 20px; color: var(--deep-fg); }
 .intro__card p { margin: 0 0 16px; color: var(--ink-2); font-size: 15px; }
 .dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
 .dots i { width: 7px; height: 7px; border-radius: 4px; background: var(--line); }
@@ -185,20 +185,20 @@ textarea.input { resize: none; min-height: 88px; }
   background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 55%, #fff), #fff);
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
-.hud { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--deep); padding: 0 4px; min-height: 44px; }
+.hud { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--deep-fg); padding: 0 4px; min-height: 44px; }
 .overlay {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
   padding: 20px; text-align: center; background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); z-index: 5;
 }
 .overlay[hidden] { display: none; }
-.overlay h2 { margin: 0; color: var(--deep); font-size: 22px; }
+.overlay h2 { margin: 0; color: var(--deep-fg); font-size: 22px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .star { display: none; }
 }
 
-.privacy .credit { display: inline-block; margin-top: 4px; font-weight: 700; color: var(--deep); opacity: .8; }
+.privacy .credit { display: inline-block; margin-top: 4px; font-weight: 700; color: var(--deep-fg); opacity: .8; }
 
 /* —— 夜间模式（和网站同一套：墨蓝底 + 青粉霓虹点缀；角色浅色主题色自动压暗） —— */
 html[data-theme="dark"] { color-scheme: dark; --bg: #12131B; --card: #1E2030; --ink: #F2F2F7; --ink-2: #A9ABBD; --line: rgba(255,255,255,.09); }
@@ -215,3 +215,8 @@ html[data-theme="dark"] .playfield { filter: brightness(.92); }
 html[data-theme="dark"] .overlay { background: rgba(18,19,27,.82); }
 html[data-theme="dark"] .room { background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 18%, #191B26) 0 64%, color-mix(in srgb, var(--deep) 30%, #12131B) 64% 100%) !important; }
 html[data-theme="dark"] .toast { background: rgba(255,255,255,.92); color: #12131B; }
+
+/* 夜间可读性：主题深色当文字用时调亮 */
+*, *::before, *::after { --deep-fg: var(--deep); }
+html[data-theme="dark"] *, html[data-theme="dark"] *::before, html[data-theme="dark"] *::after { --deep-fg: color-mix(in srgb, var(--deep) 42%, #FFFFFF); --c-deep-fg: color-mix(in srgb, var(--deep) 42%, #FFFFFF); }
+html[data-theme="dark"] .muted, html[data-theme="dark"] .privacy { color: var(--ink-2); }

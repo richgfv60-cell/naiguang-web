@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="小镇应用">
-  <link rel="stylesheet" href="app/core.css?v=20261202c">
+  <link rel="stylesheet" href="app/core.css?v=20261203b">
   <style>
     body { background: var(--bg); }
     .hero { display: flex; gap: 14px; align-items: center; padding: 4px 4px 2px; }
@@ -23,6 +23,7 @@
     .room-link b { display: block; font-size: 17px; }
     .room-link span { font-size: 13px; color: var(--ink-2); }
     .room-link i { margin-left: auto; font-style: normal; font-size: 24px; color: var(--c); }
+    html[data-theme="dark"] .room-link i { color: color-mix(in srgb, var(--c) 42%, #fff); }
     .game { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 20px; background: linear-gradient(135deg, #F4F9EC, #FDF3E4); text-decoration: none; }
     .game img { width: 64px; height: 64px; border-radius: 16px; flex: none; }
     .game b { display: block; font-size: 17px; }
@@ -35,9 +36,9 @@
 <!-- 小镇应用合集：8 位居民的房间 + 小游戏。可以添加到主屏幕；也是「小镇应用」APK 打开后的第一页 -->
 <body>
   <noscript>请开启 JavaScript · JavaScript를 켜 주세요</noscript>
-  <script src="data.js?v=20261202c"></script>
-  <script src="app/chars.js?v=20261202c"></script>
-  <script src="app/install.js?v=20261202c"></script>
+  <script src="data.js?v=20261203b"></script>
+  <script src="app/chars.js?v=20261203b"></script>
+  <script src="app/install.js?v=20261203b"></script>
   <script>
   (function () {
     const inApk = !!window.AndroidBridge;

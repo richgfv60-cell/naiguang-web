@@ -20,7 +20,7 @@
       background:linear-gradient(180deg,color-mix(in srgb,var(--tint) 70%,#fff) 0 64%,color-mix(in srgb,var(--deep) 18%,#fff) 64% 100%)}
     .room__win{position:absolute;top:22px;left:22px;width:84px;height:84px;border-radius:14px;background:linear-gradient(180deg,#1E2436,#5A6A8C);box-shadow:inset 0 0 0 5px #fff}
     .room__win::after{content:"";position:absolute;top:16px;right:16px;width:18px;height:18px;border-radius:50%;background:#FFE7A8;box-shadow:0 0 14px #FFE7A8}
-    .room__name{position:absolute;top:22px;right:20px;text-align:right;font-weight:800;color:var(--deep);font-size:18px}
+    .room__name{position:absolute;top:22px;right:20px;text-align:right;font-weight:800;color: var(--deep-fg);font-size:18px}
     .room__name small{display:block;font-weight:500;font-size:12px;color:var(--ink-2)}
     .room__shelf{position:absolute;top:120px;right:22px;width:110px;height:8px;border-radius:4px;background:var(--deep);opacity:.35}
     .walker{position:absolute;bottom:22px;left:0;width:120px;height:140px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;will-change:transform;touch-action:none}
@@ -38,8 +38,8 @@
     .apk{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:14px;background:var(--bg);text-decoration:none;color:var(--ink)}
     .apk__i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
     .apk b{flex:1;font-size:15px}.apk small{color:var(--ink-2);font-weight:700}
-    .tile__by{margin-top:auto;font-size:11px;font-weight:700;color:var(--deep);opacity:.75}
-    .tile .tag{align-self:flex-start;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--bg);color:var(--deep);font-weight:700}
+    .tile__by{margin-top:auto;font-size:11px;font-weight:700;color: var(--deep-fg);opacity:.75}
+    .tile .tag{align-self:flex-start;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--bg);color: var(--deep-fg);font-weight:700}
     .faces{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
     .faces img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--bg);border-radius:12px;padding:3px}
     .steps{margin:6px 0 0;padding-left:20px;color:var(--ink-2);font-size:14px}

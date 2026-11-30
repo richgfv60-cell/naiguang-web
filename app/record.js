@@ -30,13 +30,13 @@
     .entry{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
     .entry:first-child{border-top:0}
     .entry img{width:40px;height:40px;object-fit:contain;flex:none}
-    .tag{font-size:12px;padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--tint) 70%,#fff);color:var(--deep);white-space:nowrap}
+    .tag{font-size:12px;padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--tint) 70%,#fff);color: var(--deep-fg);white-space:nowrap}
     .glass{position:relative;width:120px;height:170px;margin:4px auto 10px;border:4px solid var(--deep);border-top-width:2px;border-radius:10px 10px 30px 30px;overflow:hidden;background:var(--card)}
     .glass__water{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#BFE3F5,#8FCBEA);transition:height .5s cubic-bezier(.22,.61,.36,1)}
     .glass__marks{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 calc(12.5% - 1px),rgba(0,0,0,.06) calc(12.5% - 1px) 12.5%)}
     .ring{position:relative;width:210px;height:210px;margin:0 auto}
     .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-    .ring__t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:42px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums}
+    .ring__t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:42px;font-weight:800;color: var(--deep-fg);font-variant-numeric:tabular-nums}
     .ring__t small{font-size:13px;font-weight:500;color:var(--ink-2)}
     .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
     .cal__h{font-size:12px;color:var(--ink-2);padding:2px 0}
@@ -158,7 +158,7 @@
       const n = td.filter(Boolean).length;
       main.innerHTML = `
         <div class="card">
-          <div class="row"><h3 class="grow" style="margin:0">${L(T('今日计划', '오늘의 계획'))} · <b style="color:var(--deep)">${n} / 4</b></h3>
+          <div class="row"><h3 class="grow" style="margin:0">${L(T('今日计划', '오늘의 계획'))} · <b style="color: var(--deep-fg)">${n} / 4</b></h3>
           <button class="btn btn--ghost" id="edit">${L(editing ? T('完成', '완료') : T('改名字', '이름 바꾸기'))}</button></div>
           <ul class="list" style="margin-top:10px">${data.names.map((nm, i) => editing
             ? `<li class="item"><input class="input" data-name="${i}" maxlength="16" value="${esc(t(nm))}"></li>`
@@ -408,7 +408,7 @@
       .post__act{display:flex;gap:4px;margin-top:8px}
       .post__act button{min-height:44px;padding:0 12px;border-radius:22px;color:var(--ink-2);font-weight:700}
       .post__act button.on{color:#E8505B}
-      .tag2{font-size:12px;padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--tint) 70%,#fff);color:var(--deep);font-weight:700}`;
+      .tag2{font-size:12px;padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--tint) 70%,#fff);color: var(--deep-fg);font-weight:700}`;
     document.head.appendChild(st);
     function draw() {
       const list = data.posts.filter(p => filter === 'all' || p.type === filter);
@@ -550,7 +550,7 @@
         [`${week.length} 晚里有 ${good} 晚睡得不错`, `${week.length}번 중 ${good}번은 잘 잤어`]
       ];
       const verdict = avg >= 7 ? ['结论：睡眠充足。……哼，还行。', '결론: 수면 충분. …흥, 괜찮네.'] : avg >= 6 ? ['结论：再早睡一点点就完美了。', '결론: 조금만 일찍 자면 완벽해.'] : ['结论：最近有点缺觉，今晚早点休息吧。', '결론: 요즘 잠이 부족해. 오늘은 일찍 쉬자.'];
-      return `<div class="card"><h3>🔍 ${L(['本周侦查报告', '이번 주 수사 보고서'])}</h3><ul class="list" style="gap:4px">${lines.map(l => `<li>· ${L(l)}</li>`).join('')}</ul><p style="margin:10px 0 0;font-weight:700;color:var(--deep)">${L(verdict)}</p></div>`;
+      return `<div class="card"><h3>🔍 ${L(['本周侦查报告', '이번 주 수사 보고서'])}</h3><ul class="list" style="gap:4px">${lines.map(l => `<li>· ${L(l)}</li>`).join('')}</ul><p style="margin:10px 0 0;font-weight:700;color: var(--deep-fg)">${L(verdict)}</p></div>`;
     }
     function draw() {
       const now = Date.now(), sl = data.sleeping;
@@ -575,7 +575,7 @@
           <div class="chips" style="margin-top:10px">${Q.map(([f, n]) => `<button class="chip ${quality === f ? 'is-on' : ''}" data-q="${f}"><img src="${face(f)}" alt="">${L(n)}</button>`).join('')}</div>
           <div class="row" style="margin-top:12px"><button class="btn btn--ghost" id="mCancel">${L(['取消', '취소'])}</button><button class="btn btn--main" id="mSave">${L(['登记', '등록'])}</button></div></div>` : ''}
         <div class="card"><h3>${L(['最近 7 天 · 小时', '최근 7일 · 시간'])}</h3>
-          <div class="bars">${days.map(k => { const n = data.nights.find(x => x.d === k); const h = n ? dur(n) : 0; return `<div class="bars__col"><b style="font-size:11px;color:var(--deep)">${h ? h.toFixed(1) : ''}</b><div class="bars__bar" style="height:${Math.min(100, h / 10 * 100)}%;${h && h < 6 ? 'opacity:.45' : ''}"></div><span>${wd(k)}</span></div>`; }).join('')}</div>
+          <div class="bars">${days.map(k => { const n = data.nights.find(x => x.d === k); const h = n ? dur(n) : 0; return `<div class="bars__col"><b style="font-size:11px;color: var(--deep-fg)">${h ? h.toFixed(1) : ''}</b><div class="bars__bar" style="height:${Math.min(100, h / 10 * 100)}%;${h && h < 6 ? 'opacity:.45' : ''}"></div><span>${wd(k)}</span></div>`; }).join('')}</div>
           <p class="muted" style="margin:6px 0 0">${L(['参考：大多数人每晚需要 7～9 小时', '참고: 대부분은 하룻밤 7~9시간이 필요해요'])}</p></div>
         ${report()}
         ${data.nights.length ? `<div class="card"><h3>${L(['睡眠档案', '수면 기록'])}</h3><ul class="list">${data.nights.slice(0, 10).map(n => `
