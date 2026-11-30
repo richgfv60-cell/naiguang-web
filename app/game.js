@@ -954,7 +954,7 @@
     ];
     const CYCLE = 95;   // 一整轮天色（秒）
     let cv, ctx, W, H, dpr, raf = 0, last = 0, state = 'ready';
-    let P, camX, camY, rocks, hearts, flakes, stars, trail, terr, t, dist, nHeart, flips, combo, holding, lastPhase;
+    let P, camX, camY, rocks, hearts, flakes, stars, trail, terr, t, dist, nHeart, flips, combo, holding, lastPhase, lives = 3, safeT = 0;
     const img = {}; ['happy', 'love', 'surprised', 'sad', 'proud'].forEach(f => { const i = new Image(); i.src = face(f); img[f] = i; });
     const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
     const mix = (a, b2, k) => { const A = hex(a), B2 = hex(b2); return `rgb(${A.map((v, i) => Math.round(v + (B2[i] - v) * k)).join(',')})`; };
@@ -963,14 +963,14 @@
     const nightness = p => Math.max(0, 1 - Math.abs(p - .33) / .2);
     function draw() {
       main.innerHTML = `
-        <div class="hud"><span>🏔 <b id="dist">0</b> m</span><span>🤍 <b id="hrt">0</b></span><span>${L(T('最佳', '최고'))} ${data.best || 0} m</span></div>
+        <div class="hud"><span>🏔 <b id="dist">0</b> m</span><span>🤍 <b id="hrt">0</b></span><span id="lives">💗💗💗</span><span>${L(T('最佳', '최고'))} ${data.best || 0} m</span></div>
         <div class="playfield" id="pf" style="aspect-ratio:4/5;max-height:62vh;background:#FFE6CF">
           <canvas id="cv" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>
           <div class="overlay" id="ov" style="background:linear-gradient(180deg,rgba(255,240,232,.25),rgba(255,240,232,.7));-webkit-backdrop-filter:none;backdrop-filter:none">
             <h2 style="font-size:36px;letter-spacing:.08em;color:#7E4044">${L(NG.appCfg.name)}</h2><p style="color:#7E4044;font-weight:600">${L(G.ready)}</p>
             <button class="btn btn--main btn--xl" id="go">${L(T('出发', '출발'))}</button></div>
         </div>
-        <p class="muted center">${L(T('点击跳跃 · 空中按住后空翻 · 空格键也可以', '탭 = 점프 · 공중에서 꾹 = 백플립 · 스페이스바도 OK'))}</p>`;
+        <p class="muted center">${L(T('点击跳跃 · 空中按住后空翻（松手会自己摆正）· 有 3 次机会', '탭 = 점프 · 공중에서 꾹 = 백플립 (떼면 자동으로 균형) · 기회 3번'))}</p>`;
       cv = main.querySelector('#cv'); ctx = cv.getContext('2d'); size();
     }
     function size() { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; }
@@ -986,17 +986,17 @@
     }
     function reset() {
       terr = makeTerrain(); t = 0; dist = 0; nHeart = 0; flips = 0; combo = 0; holding = false; lastPhase = 0;
-      P = { x: 120, y: 0, vy: 0, ang: 0, spin: 0, air: false, speed: 230, face: 'happy', crashT: 0 };
+      P = { x: 120, y: 0, vy: 0, ang: 0, spin: 0, air: false, speed: 200, face: 'happy', crashT: 0 }; lives = 3; safeT = 1.5;
       P.y = terr.y(P.x); camX = P.x - W * .3; camY = P.y - H * .62;
       rocks = []; hearts = []; trail = [];
-      for (let x = 700; x < 3000; x += rnd(420, 760)) spawnAt(x);
+      for (let x = 900; x < 3200; x += rnd(560, 920)) spawnAt(x);
       flakes = Array.from({ length: 60 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(.8, 2.4), v: rnd(10, 30), s: rnd(0, 6) }));
       stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random() * .55, r: rnd(.4, 1.4), tw: rnd(0, 6) }));
       main.querySelector('#dist').textContent = 0; main.querySelector('#hrt').textContent = 0;
     }
     function spawnAt(x) {
       const r = Math.random();
-      if (r < .45) rocks.push({ x, s: rnd(14, 24) });
+      if (r < .24) rocks.push({ x, s: rnd(11, 17) });
       else if (r < .65) terr.kick.push({ x: x + 60, w: 90, h: rnd(22, 34) });
       if (Math.random() < .8) { const n = 4 + (Math.random() * 3 | 0), base = x + rnd(-200, 120); for (let i = 0; i < n; i++) hearts.push({ x: base + i * 34, dy: 40 + Math.sin(i / (n - 1) * Math.PI) * 44, got: false }); }
     }
@@ -1058,9 +1058,18 @@
       ctx.strokeStyle = mix(PAL[2], '#FFFFFF', .2); ctx.globalAlpha = .55; ctx.lineWidth = 2; ctx.beginPath();
       trail.forEach((p2, i) => { const sx = p2.x - camX, yy = p2.y - camY + 2; i ? ctx.lineTo(sx, yy) : ctx.moveTo(sx, yy); }); ctx.stroke(); ctx.globalAlpha = 1;
       // 石头
-      rocks.forEach(r => { const sx = r.x - camX; if (sx < -40 || sx > W + 40) return; const yy = terr.y(r.x) - camY;
+      rocks.forEach(r => { const sx = r.x - camX, yy0 = terr.y(r.x) - camY;
+        if (sx > W - 10 && sx < W + W * .7) {   // 还在屏幕外的石头：在右边缘先亮一个「!」
+          const by = Math.min(H - 20, Math.max(20, yy0 - r.s - 26)) + Math.sin(t * 8) * 3; ctx.fillStyle = '#FF8FA3'; ctx.beginPath(); ctx.arc(W - 16, by, 10, 0, 7); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '800 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', W - 16, by + 1);
+        }
+        if (sx < -40 || sx > W + 40) return; const yy = yy0;
         ctx.fillStyle = mix('#9C8E98', '#4A4060', nt * .6); ctx.beginPath(); ctx.ellipse(sx, yy - r.s * .35, r.s, r.s * .7, 0, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(sx - r.s * .3, yy - r.s * .7, r.s * .35, r.s * .16, -.3, 0, 7); ctx.fill(); });
+        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(sx - r.s * .3, yy - r.s * .7, r.s * .35, r.s * .16, -.3, 0, 7); ctx.fill();
+        if (r.x > P.x + 30) {   // 前方石头提示：小小的「!」上下跳
+          const by = yy - r.s - 26 + Math.sin(t * 8) * 3; ctx.fillStyle = '#FF8FA3'; ctx.beginPath(); ctx.arc(sx, by, 10, 0, 7); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '800 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', sx, by + 1);
+        } });
       // 小爱心
       hearts.forEach(h => { if (h.got) return; const sx = h.x - camX; if (sx < -20 || sx > W + 20) return; const yy = terr.y(h.x) - h.dy - camY + Math.sin(t * 4 + h.x) * 3;
         ctx.save(); ctx.shadowColor = '#FF9FB0'; ctx.shadowBlur = 10; ctx.fillStyle = '#FF8FA3'; heartPath(sx, yy, 9); ctx.fill(); ctx.restore(); });
@@ -1070,31 +1079,36 @@
       ctx.save(); ctx.translate(0, -6); ctx.rotate(Math.PI / 2 * 0); ctx.fillStyle = '#F3A9B4'; ctx.strokeStyle = '#7E4044'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(0, 0, 26, 8, 0, 0, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#FFD2DA'; heartPath(-14, 2, 7); ctx.fill(); ctx.restore();
+      ctx.globalAlpha = safeT > 0 && state === 'play' ? .45 + .55 * Math.abs(Math.sin(t * 14)) : 1;
       const im = img[P.face]; if (im.complete && im.naturalWidth) { const h = 56, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, -w / 2, -h - 8, w, h); }
-      ctx.restore();
+      ctx.globalAlpha = 1; ctx.restore();
       // 飘雪
       ctx.fillStyle = 'rgba(255,255,255,.9)'; flakes.forEach(f => { ctx.globalAlpha = .5 + nt * .4; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
     }
     /* —— 逻辑 —— */
     const norm = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
     function step(dt) {
-      t += dt;
+      t += dt; if (safeT > 0) safeT -= dt;
       const sl = terr.slope(P.x);
       if (!P.air) {
-        P.speed = Math.min(560, Math.max(200, P.speed + (Math.sin(sl) * 260 - 18) * dt));
+        P.speed = Math.min(440, Math.max(190, P.speed + (Math.sin(sl) * 200 - 20) * dt));
         P.x += P.speed * Math.cos(sl) * dt; P.y = terr.y(P.x); P.ang += (sl - P.ang) * Math.min(1, dt * 18);
         // 冲上跳台会被抛起来
         const sl2 = terr.slope(P.x + 6); if (sl2 - sl < -.18 && sl2 < -.05) { P.air = true; P.vy = Math.sin(sl2) * P.speed; P.spin = 0; }
         trail.push({ x: P.x, y: P.y }); if (trail.length > 90) trail.shift();
-        if (rocks.some(r => Math.abs(r.x - P.x) < r.s * .8)) return crash();
+        if (safeT <= 0 && rocks.some(r => Math.abs(r.x - P.x) < r.s * .4)) return crash();
       } else {
-        P.x += P.speed * dt; P.vy += 980 * dt; P.y += P.vy * dt;
-        if (holding) { P.ang -= 6.2 * dt; P.spin += 6.2 * dt; P.face = 'surprised'; } else P.face = 'love';
+        P.x += P.speed * dt; P.vy += 860 * dt; P.y += P.vy * dt;
+        if (holding) { P.ang -= 4.6 * dt; P.spin += 4.6 * dt; P.face = 'surprised'; }
+        else { P.face = 'love'; const want = terr.slope(P.x); P.ang += norm(want - P.ang) * Math.min(1, dt * 9); }   // 松手后自己慢慢摆正
         const gy = terr.y(P.x);
         if (P.y >= gy) {
           const diff = Math.abs(norm(P.ang - terr.slope(P.x)));
-          if (diff > .62) return crash();
-          const f = Math.floor((P.spin + .6) / (Math.PI * 2));
+          if (diff > 1.3) {   // 没转正就落地：只是踉跄一下，减速，不扣机会
+            P.air = false; P.y = gy; P.ang = terr.slope(P.x); P.spin = 0; P.speed = Math.max(190, P.speed * .65); P.face = 'surprised';
+            say(T('差点摔倒～稳住稳住', '하마터면 넘어질 뻔~ 침착하게'), 'surprised', 'shake'); sfx('bad'); return;
+          }
+          const f = Math.floor((P.spin + 1.2) / (Math.PI * 2));
           P.air = false; P.y = gy; P.ang = terr.slope(P.x); P.face = 'happy'; sfx('tap');
           if (f > 0) { flips += f; combo++; P.speed = Math.min(600, P.speed + 60 * f); dist += 15 * f; say(pick(G.flip), 'proud', 'jump'); NG.celebrate(); sfx('done'); }
         }
@@ -1103,7 +1117,7 @@
       hearts.forEach(h => { if (!h.got && Math.abs(h.x - P.x) < 18 && Math.abs((terr.y(h.x) - h.dy) - (P.y - 30)) < 34) { h.got = true; nHeart++; sfx('good'); main.querySelector('#hrt').textContent = nHeart; if (nHeart % 8 === 0) say(pick(G.heart), 'love', 'bounce'); } });
       // 往前生成，往后清理
       const far = Math.max(...rocks.map(r => r.x), ...terr.kick.map(k => k.x), P.x + 1500);
-      if (far < P.x + 2600) spawnAt(far + rnd(420, 760));
+      if (far < P.x + 2600) spawnAt(far + rnd(560, 920));
       rocks = rocks.filter(r => r.x > P.x - 400); hearts = hearts.filter(h => h.x > P.x - 400); terr.kick = terr.kick.filter(k => k.x > P.x - 400);
       dist += P.speed * dt / 40; main.querySelector('#dist').textContent = Math.floor(dist);
       // 镜头平滑跟随
@@ -1118,7 +1132,15 @@
       else if (state === 'crash') { P.crashT += dt; P.ang += 7 * dt; P.x += P.speed * .3 * dt; P.speed *= .96; if (P.crashT > 1.1) return end(); t += dt; }
       render(); raf = requestAnimationFrame(loop);
     }
-    function crash() { state = 'crash'; P.face = 'sad'; sfx('bad'); say(pick(G.crash), 'sad', 'shake'); }
+    function crash() {
+      sfx('bad'); say(pick(G.crash), 'sad', 'shake');
+      if (--lives > 0) {   // 还有命：原地爬起来接着滑，1.8 秒内不会再摔
+        main.querySelector('#lives').textContent = '💗'.repeat(lives) + '🤍'.repeat(3 - lives);
+        P.air = false; P.y = terr.y(P.x); P.ang = terr.slope(P.x); P.spin = 0; P.speed = Math.max(190, P.speed * .7); P.face = 'sad';
+        rocks = rocks.filter(r => Math.abs(r.x - P.x) > 60); safeT = 1.8; return;
+      }
+      main.querySelector('#lives').textContent = '🤍🤍🤍'; state = 'crash'; P.face = 'sad';
+    }
     function end() {
       state = 'over'; cancelAnimationFrame(raf); render();
       const d = Math.floor(dist), isBest = d > (data.best || 0); if (isBest) data.best = d; data.plays = (data.plays || 0) + 1; data.last = dayKey(); save(data);
@@ -1128,7 +1150,7 @@
       say(endLine(d, 900, 350), endFace(d, 900, 350), 'bounce'); sfx('end');
     }
     function start() { main.querySelector('#ov').hidden = true; size(); reset(); state = 'play'; say(T('出发啦，抱紧抱枕！', '출발, 쿠션 꼭 잡아!'), 'happy', 'bounce'); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop); }
-    function press() { if (state !== 'play') return; holding = true; if (!P.air) { P.air = true; P.vy = -420 - P.speed * .25 + Math.sin(terr.slope(P.x)) * P.speed * .3; P.spin = 0; sfx('tap'); } }
+    function press() { if (state !== 'play') return; holding = true; if (!P.air) { P.air = true; P.vy = -470 - P.speed * .2 + Math.sin(terr.slope(P.x)) * P.speed * .3; P.spin = 0; sfx('tap'); } }
     function release() { holding = false; }
     function pause() { if (state !== 'play') return; state = 'paused'; const ov = main.querySelector('#ov'); ov.hidden = false; ov.innerHTML = `<h2 style="color:#7E4044">${L(T('暂停', '일시정지'))}</h2><button class="btn btn--main btn--xl" id="resume">${L(T('继续', '계속'))}</button>`; }
     main.addEventListener('click', e => {
