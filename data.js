@@ -498,7 +498,7 @@ const CHARACTERS = [
     ],
     /* 竖屏短视频（第 3 周，组员上传） */
     shorts: [
-      { no: '01', file: 'short-01.mp4', poster: 'short-01-poster.jpg', likes: 176, music: { zh: '原创音频', ko: '오리지널 오디오' },
+      { no: '01', file: 'short-01-bi.mp4', poster: 'short-01-bi-poster.jpg', likes: 176, music: { zh: '原创音频', ko: '오리지널 오디오' },
         type: { zh: 'Reels 漫画', ko: '릴스툰' },
         title: { zh: '一起吃点小饼干吧', ko: '같이 과자 먹을까요?' },
         desc: { zh: '把四格做成会动的 Reels：先歇一会儿，办法总会有的。', ko: '4컷을 움직이는 릴스툰으로: 잠깐 쉬어 가면 방법은 꼭 생겨요.' },
@@ -508,7 +508,7 @@ const CHARACTERS = [
           {who: 'naixiong', likes: 19, text: {zh: '嗯。下次迷路，我走前面。', ko: '응. 다음에 길 잃으면 내가 앞장설게.'}},
           {who: 'naiqi', likes: 11, text: {zh: '饼干出炉时间 15:00，正好下午茶。记下了。⏰', ko: '과자 나오는 시간 15시, 딱 티타임. 기록했어. ⏰'}, reply: {zh: '那块最大的饼干给你留着 ☁️', ko: '제일 큰 과자는 너 주려고 남겨 둘게 ☁️'}}
         ] },
-      { no: '02', file: 'short-02.mp4', poster: 'short-02-poster.jpg', likes: 214, music: { zh: '原创音频', ko: '오리지널 오디오' },
+      { no: '02', file: 'short-02-bi.mp4', poster: 'short-02-poster.jpg', likes: 214, music: { zh: '原创音频', ko: '오리지널 오디오' },
         type: { zh: 'Reels 漫画', ko: '릴스툰' },
         title: { zh: '传说中的发光宝藏', ko: '전설 속의 빛나는 보물' },
         desc: { zh: '把四格「寻宝」做成会动的 Reels：和奶狐、奶熊一起穿过森林，找到真正的宝藏。', ko: '4컷 ‘보물찾기’를 움직이는 릴스툰으로: 우유 여우, 우유 곰과 숲을 지나 진짜 보물을 찾는다.' },
@@ -579,7 +579,7 @@ const CHARACTERS = [
           {who: 'naixiong', likes: 9, text: {zh: '要我帮你跟奶仓说说吗。', ko: '내가 우유 햄스터한테 대신 말해 줄까.'}},
           {who: 'naitu', likes: 12, text: {zh: '没关系，好好道歉就好啦 🤍', ko: '괜찮아, 잘 사과하면 돼 🤍'}}
         ] },
-      { no: '02', file: 'short-02.mp4', poster: 'short-02-poster.jpg', likes: 151, music: { zh: '原创音频', ko: '오리지널 오디오' },
+      { no: '02', file: 'short-02-bi.mp4', poster: 'short-02-bi-poster.jpg', likes: 151, music: { zh: '原创音频', ko: '오리지널 오디오' },
         type: { zh: 'Reels 漫画', ko: '릴스툰' },
         title: { zh: '今天做饼干吧！', ko: '오늘은 쿠키를 만들어야지!' },
         desc: { zh: '把四格「做饼干」做成会动的 Reels：烤糊了也不放弃，再试一次就成功啦！', ko: '4컷 ‘쿠키 만들기’를 움직이는 릴스툰으로: 타도 포기 안 해, 다시 하니까 성공!' },
