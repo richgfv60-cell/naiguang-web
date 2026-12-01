@@ -508,7 +508,7 @@ const CHARACTERS = [
           {who: 'naixiong', likes: 19, text: {zh: '嗯。下次迷路，我走前面。', ko: '응. 다음에 길 잃으면 내가 앞장설게.'}},
           {who: 'naiqi', likes: 11, text: {zh: '饼干出炉时间 15:00，正好下午茶。记下了。⏰', ko: '과자 나오는 시간 15시, 딱 티타임. 기록했어. ⏰'}, reply: {zh: '那块最大的饼干给你留着 ☁️', ko: '제일 큰 과자는 너 주려고 남겨 둘게 ☁️'}}
         ] },
-      { no: '02', file: 'short-02-bi.mp4', poster: 'short-02-poster.jpg', likes: 214, music: { zh: '原创音频', ko: '오리지널 오디오' },
+      { no: '02', file: 'short-02-v2.mp4', poster: 'short-02-v2-poster.jpg', likes: 214, music: { zh: '原创音频', ko: '오리지널 오디오' },
         type: { zh: 'Reels 漫画', ko: '릴스툰' },
         title: { zh: '传说中的发光宝藏', ko: '전설 속의 빛나는 보물' },
         desc: { zh: '把四格「寻宝」做成会动的 Reels：和奶狐、奶熊一起穿过森林，找到真正的宝藏。', ko: '4컷 ‘보물찾기’를 움직이는 릴스툰으로: 우유 여우, 우유 곰과 숲을 지나 진짜 보물을 찾는다.' },
