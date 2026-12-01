@@ -181,7 +181,6 @@ function renderNav(prefix = '') {
         <a href="${prefix}#game">${L({ zh: '小游戏', ko: '게임' })}</a>
         <a href="${prefix}#making">${L(n.making)}</a>
         <a href="${prefix}#team">${L(n.team)}</a>
-        <a href="${prefix.replace(/index\.html$/, '')}demo.html">▶ ${L({ zh: '演示', ko: '데모' })}</a>
       </nav>
       <button class="theme-btn" type="button" aria-label="夜间模式 / 다크 모드" title="夜间模式 / 다크 모드">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
