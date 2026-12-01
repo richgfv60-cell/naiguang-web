@@ -498,7 +498,7 @@ const CHARACTERS = [
     ],
     /* 竖屏短视频（第 3 周，组员上传） */
     shorts: [
-      { no: '01', file: 'short-01-v2.mp4', poster: 'short-01-v2-poster.jpg', likes: 176, music: { zh: '原创音频', ko: '오리지널 오디오' },
+      { no: '01', file: 'short-01-v3.mp4', poster: 'short-01-v3-poster.jpg', likes: 176, music: { zh: '原创音频', ko: '오리지널 오디오' },
         type: { zh: 'Reels 漫画', ko: '릴스툰' },
         title: { zh: '一起吃点小饼干吧', ko: '같이 과자 먹을까요?' },
         desc: { zh: '把四格做成会动的 Reels：先歇一会儿，办法总会有的。', ko: '4컷을 움직이는 릴스툰으로: 잠깐 쉬어 가면 방법은 꼭 생겨요.' },
