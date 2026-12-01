@@ -1,0 +1,186 @@
+[
+ {
+  "flavor": "naitua",
+  "id": "naitu",
+  "k": "a",
+  "mode": "mood",
+  "name": "深夜心情信",
+  "pkg": "town.cream.naitu.a"
+ },
+ {
+  "flavor": "naitub",
+  "id": "naitu",
+  "k": "b",
+  "mode": "ball",
+  "name": "抱枕解忧",
+  "pkg": "town.cream.naitu.b"
+ },
+ {
+  "flavor": "naituc",
+  "id": "naitu",
+  "k": "c",
+  "mode": "slope",
+  "name": "奶油雪坡",
+  "pkg": "town.cream.naitu.c"
+ },
+ {
+  "flavor": "naimaoa",
+  "id": "naimao",
+  "k": "a",
+  "mode": "todo",
+  "name": "侦查清单",
+  "pkg": "town.cream.naimao.a"
+ },
+ {
+  "flavor": "naimaob",
+  "id": "naimao",
+  "k": "b",
+  "mode": "reaction",
+  "name": "喷嚏反应",
+  "pkg": "town.cream.naimao.b"
+ },
+ {
+  "flavor": "naimaoc",
+  "id": "naimao",
+  "k": "c",
+  "mode": "sleep",
+  "name": "睡眠侦查",
+  "pkg": "town.cream.naimao.c"
+ },
+ {
+  "flavor": "naiqia",
+  "id": "naiqi",
+  "k": "a",
+  "mode": "habit",
+  "name": "今日打卡",
+  "pkg": "town.cream.naiqi.a"
+ },
+ {
+  "flavor": "naiqib",
+  "id": "naiqi",
+  "k": "b",
+  "mode": "match",
+  "name": "整理翻牌",
+  "pkg": "town.cream.naiqi.b"
+ },
+ {
+  "flavor": "naiqic",
+  "id": "naiqi",
+  "k": "c",
+  "mode": "ice",
+  "name": "冰面跳一跳",
+  "pkg": "town.cream.naiqi.c"
+ },
+ {
+  "flavor": "naihaibaoa",
+  "id": "naihaibao",
+  "k": "a",
+  "mode": "water",
+  "name": "云朵热饮",
+  "pkg": "town.cream.naihaibao.a"
+ },
+ {
+  "flavor": "naihaibaob",
+  "id": "naihaibao",
+  "k": "b",
+  "mode": "hop",
+  "name": "焦虑跳一跳",
+  "pkg": "town.cream.naihaibao.b"
+ },
+ {
+  "flavor": "naihua",
+  "id": "naihu",
+  "k": "a",
+  "mode": "idea",
+  "name": "灵感灯泡",
+  "pkg": "town.cream.naihu.a"
+ },
+ {
+  "flavor": "naihub",
+  "id": "naihu",
+  "k": "b",
+  "mode": "fortune",
+  "name": "今日灵感签",
+  "pkg": "town.cream.naihu.b"
+ },
+ {
+  "flavor": "naihuc",
+  "id": "naihu",
+  "k": "c",
+  "mode": "cups",
+  "name": "三杯猜球",
+  "pkg": "town.cream.naihu.c"
+ },
+ {
+  "flavor": "naicanga",
+  "id": "naicang",
+  "k": "a",
+  "mode": "lend",
+  "name": "借出登记簿",
+  "pkg": "town.cream.naicang.a"
+ },
+ {
+  "flavor": "naicangb",
+  "id": "naicang",
+  "k": "b",
+  "mode": "whack",
+  "name": "守护储藏室",
+  "pkg": "town.cream.naicang.b"
+ },
+ {
+  "flavor": "naicangc",
+  "id": "naicang",
+  "k": "c",
+  "mode": "dress",
+  "name": "储藏室衣橱",
+  "pkg": "town.cream.naicang.c"
+ },
+ {
+  "flavor": "naixionga",
+  "id": "naixiong",
+  "k": "a",
+  "mode": "focus",
+  "name": "守护专注",
+  "pkg": "town.cream.naixiong.a"
+ },
+ {
+  "flavor": "naixiongb",
+  "id": "naixiong",
+  "k": "b",
+  "mode": "catch",
+  "name": "软垫接接乐",
+  "pkg": "town.cream.naixiong.b"
+ },
+ {
+  "flavor": "naixiongc",
+  "id": "naixiong",
+  "k": "c",
+  "mode": "feed",
+  "name": "小石屋日记",
+  "pkg": "town.cream.naixiong.c"
+ },
+ {
+  "flavor": "naixiaoxiongmaoa",
+  "id": "naixiaoxiongmao",
+  "k": "a",
+  "mode": "diary",
+  "name": "小故事日记",
+  "pkg": "town.cream.naixiaoxiongmao.a"
+ },
+ {
+  "flavor": "naixiaoxiongmaob",
+  "id": "naixiaoxiongmao",
+  "k": "b",
+  "mode": "quiz",
+  "name": "你是小镇里的谁",
+  "pkg": "town.cream.naixiaoxiongmao.b"
+ },
+ {
+  "flavor": "naixiaoxiongmaoc",
+  "id": "naixiaoxiongmao",
+  "k": "c",
+  "mode": "snake",
+  "name": "小熊猫吃苹果",
+  "pkg": "town.cream.naixiaoxiongmao.c"
+ }
+]
